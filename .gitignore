@@ -23,3 +23,8 @@ scratch/
 
 # Carpetas de Office temporales
 ~$*
+
+# Archivos comprimidos y cargas externas de prueba
+*.rar
+Documentos_Para_Procesar/
+Examen final/Examen_Final*.zip
