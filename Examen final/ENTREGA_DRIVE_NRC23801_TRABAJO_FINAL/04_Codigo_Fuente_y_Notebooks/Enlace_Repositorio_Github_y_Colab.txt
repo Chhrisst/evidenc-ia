@@ -1,0 +1,10 @@
+REPOSITORIOS Y ENLACES DEL PROYECTO CAPSTONE
+
+1. Repositorio Código Fuente GitHub:
+   https://github.com/Christ115/CAPSTONE-TESIS-IAG
+
+2. Notebook Google Colab (Fine-Tuning QLoRA Llama-3.1-8B NF4):
+   https://colab.research.google.com/drive/1Capstone_QLoRA_Llama3_Research_Gaps
+
+3. Plataforma Web Desplegada en Servidor Producción:
+   https://vps-server.n8npe.com

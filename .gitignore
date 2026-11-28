@@ -1,0 +1,25 @@
+# Entornos virtuales
+venv/
+venv_tesis/
+.venv/
+env/
+
+# Caches y archivos temporales
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+temp_uploads/
+*.tmp
+*.log
+
+# Archivos de sistema y backups locales
+.gemini/
+.agents/
+scratch/
+*.bak
+*_BACKUP.docx
+*_BACKUP.xlsx
+
+# Carpetas de Office temporales
+~$*

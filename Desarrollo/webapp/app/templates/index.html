@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis de documentos</title>
+    <script>
+        // Evitar parpadeo blanco al cargar
+        const initTheme = localStorage.getItem('capstone_theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', initTheme);
+    </script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #f4f6f9;
+            --card-bg: #ffffff;
+            --card-header-bg: #ffffff;
+            --card-header-border: #f8f9fa;
+            --card-header-text: #000000;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #ced4da;
+            --input-bg: #ffffff;
+            --input-text: #1e293b;
+            --upload-bg: #ffffff;
+            --upload-border: #94a3b8;
+            --upload-hover-bg: #fffdf5;
+            --file-list-bg: #ffffff;
+            --file-item-bg: #f8fafc;
+            --file-item-border: #edf2f7;
+            --modal-bg: #ffffff;
+            --modal-header-bg: #000000;
+            --modal-text: #1e293b;
+            --table-head-bg: #f8fafc;
+            --table-head-text: #334155;
+            --table-row-bg: #ffffff;
+            --table-row-text: #1e293b;
+            --table-border: #e2e8f0;
+            --alert-bg: #1e293b;
+            --alert-text: #ffffff;
+            --history-card-bg: #ffffff;
+            --history-card-border: #e2e8f0;
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0d1117;
+            --card-bg: #161b22;
+            --card-header-bg: #1a202c;
+            --card-header-border: #30363d;
+            --card-header-text: #f0f6fc;
+            --text-main: #f0f6fc;
+            --text-muted: #8b949e;
+            --border-color: #30363d;
+            --input-bg: #0d1117;
+            --input-text: #f0f6fc;
+            --upload-bg: #161b22;
+            --upload-border: #484f58;
+            --upload-hover-bg: #1f242c;
+            --file-list-bg: #0d1117;
+            --file-item-bg: #161b22;
+            --file-item-border: #30363d;
+            --modal-bg: #161b22;
+            --modal-header-bg: #0d1117;
+            --modal-text: #f0f6fc;
+            --table-head-bg: #21262d;
+            --table-head-text: #f0f6fc;
+            --table-row-bg: #161b22;
+            --table-row-text: #f0f6fc;
+            --table-border: #30363d;
+            --alert-bg: #161b22;
+            --alert-text: #f0f6fc;
+            --history-card-bg: #161b22;
+            --history-card-border: #30363d;
+        }
+
+        body { 
+            background-color: var(--bg-body); 
+            font-family: 'Inter', sans-serif; 
+            color: var(--text-main); 
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .navbar-custom { background-color: #000000; border-bottom: 4px solid #fdb913; }
+        .navbar-brand { color: #fdb913 !important; font-weight: 700; letter-spacing: 0.5px; }
+        .card { 
+            background-color: var(--card-bg); 
+            border: 1px solid var(--border-color); 
+            border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15); 
+            color: var(--text-main);
+        }
+        .card-header-custom { 
+            background-color: var(--card-header-bg); 
+            border-bottom: 2px solid var(--card-header-border); 
+            padding: 18px 24px; 
+            border-radius: 15px 15px 0 0; 
+            font-weight: 600; 
+            color: var(--card-header-text); 
+            font-size: 1.1rem; 
+        }
+        .form-label { font-weight: 600; color: var(--text-main); }
+        .form-control { 
+            background-color: var(--input-bg); 
+            color: var(--input-text); 
+            border-radius: 8px; 
+            padding: 12px; 
+            border: 1px solid var(--border-color); 
+        }
+        .form-control:focus { 
+            background-color: var(--input-bg); 
+            color: var(--input-text); 
+            border-color: #fdb913; 
+            box-shadow: 0 0 0 0.2rem rgba(253, 185, 19, 0.25); 
+        }
+        .btn-gold { background-color: #fdb913; color: #000; font-weight: 700; border: none; border-radius: 8px; transition: all 0.25s; }
+        .btn-gold:hover { background-color: #e5a710; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(253, 185, 19, 0.35); }
+        .btn-download { background-color: #000; color: #fdb913; font-weight: 600; border-radius: 8px; padding: 12px 25px; border: 1px solid #fdb913; }
+        .btn-download:hover { background-color: #333; color: #fff; }
+        .badge-free { background-color: #6c757d; }
+        .badge-premium { background-color: #fdb913; color: #000; font-weight: 700; }
+        .badge-admin { background-color: #dc3545; color: #fff; font-weight: 700; }
+        
+        /* Upload Area y Drag & Drop */
+        .upload-area {
+            border: 2px dashed var(--upload-border);
+            border-radius: 12px;
+            padding: 26px 20px;
+            text-align: center;
+            background-color: var(--upload-bg);
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            user-select: none;
+            color: var(--text-main);
+        }
+        .upload-area:hover, .upload-area.drag-over {
+            background-color: var(--upload-hover-bg);
+            border-color: #fdb913;
+            box-shadow: 0 0 15px rgba(253, 185, 19, 0.2);
+        }
+        .upload-icon { font-size: 38px; color: var(--upload-border); margin-bottom: 8px; }
+        .upload-area:hover .upload-icon, .upload-area.drag-over .upload-icon { color: #fdb913; }
+        .upload-area * { pointer-events: none; }
+        
+        /* Lista de Archivos */
+        .file-list-box {
+            max-height: 180px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background-color: var(--file-list-bg);
+            padding: 8px;
+        }
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7px 12px;
+            background-color: var(--file-item-bg);
+            border-radius: 8px;
+            margin-bottom: 6px;
+            border: 1px solid var(--file-item-border);
+            font-size: 0.88rem;
+            color: var(--text-main);
+        }
+        .file-item:last-child { margin-bottom: 0; }
+        .file-name {
+            max-width: 250px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-weight: 500;
+        }
+        .file-size { color: var(--text-muted); font-size: 0.78rem; }
+        .btn-remove-file {
+            color: #ef4444;
+            background: transparent;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            line-height: 1;
+        }
+        .btn-remove-file:hover { background-color: rgba(239, 68, 68, 0.15); color: #f87171; }
+
+        .modal-content {
+            background-color: var(--modal-bg);
+            color: var(--modal-text);
+            border: 1px solid var(--border-color);
+        }
+
+        .table {
+            color: var(--table-row-text);
+            border-color: var(--table-border);
+        }
+        .table thead th {
+            background-color: var(--table-head-bg) !important;
+            color: var(--table-head-text) !important;
+            border-color: var(--table-border);
+        }
+        .table tbody td {
+            background-color: var(--table-row-bg) !important;
+            color: var(--table-row-text) !important;
+            border-color: var(--table-border);
+        }
+        .policy-alert {
+            background-color: var(--alert-bg);
+            color: var(--alert-text);
+            border-left: 4px solid var(--alert-border) !important;
+        }
+
+        /* Estilos de Vista Previa Académica del Reporte */
+        .academic-doc {
+            font-family: 'Times New Roman', Times, serif;
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+        .academic-doc h1, .academic-doc h2, .academic-doc h3, .academic-doc h4 {
+            font-family: 'Times New Roman', Times, serif;
+            font-weight: bold;
+        }
+        .academic-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.85rem;
+        }
+        .academic-table th {
+            background-color: #0F3C6E !important;
+            color: #ffffff !important;
+            padding: 8px 10px;
+            text-align: center;
+            border: 1px solid #30363d;
+        }
+        .academic-table td {
+            padding: 8px 10px;
+            border: 1px solid var(--border-color);
+            background-color: var(--table-row-bg) !important;
+            color: var(--table-row-text) !important;
+            vertical-align: middle;
+        }
+        .academic-quote {
+            border-left: 3px solid #fdb913;
+            padding-left: 14px;
+            margin: 8px 0;
+            font-style: italic;
+            color: var(--text-muted);
+        }
+
+        /* Optimizaciones responsivas para celulares */
+        @media (max-width: 768px) {
+            .navbar-custom {
+                padding: 8px 0;
+            }
+            .card-header-custom {
+                padding: 14px 16px;
+                font-size: 1rem;
+            }
+            .card-body {
+                padding: 16px !important;
+            }
+            .upload-area {
+                padding: 20px 12px;
+            }
+            .upload-icon {
+                font-size: 32px;
+            }
+            .file-name {
+                max-width: 170px;
+                font-size: 0.82rem;
+            }
+            .file-item {
+                padding: 6px 10px;
+            }
+            .btn-download {
+                padding: 10px 16px;
+                font-size: 0.9rem;
+            }
+            #emptyState {
+                min-height: 240px !important;
+                padding: 24px 12px !important;
+            }
+            #resultadosDiv {
+                min-height: 240px !important;
+                padding: 16px !important;
+            }
+            .table-responsive {
+                font-size: 0.85rem;
+            }
+            .modal-body {
+                padding: 16px !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .file-name {
+                max-width: 130px;
+            }
+            .btn-gold {
+                font-size: 0.95rem;
+                padding: 12px 14px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar con info de Usuario y Plan (100% Responsivo) -->
+    <nav class="navbar navbar-expand-lg navbar-custom mb-3 mb-md-4">
+        <div class="container-fluid px-3 px-sm-4 px-xl-5">
+            <a class="navbar-brand text-truncate me-2" href="/" style="max-width: 240px;">
+                <i class="fa-solid fa-file-lines me-2"></i> Análisis de documentos
+            </a>
+
+            <!-- Botón Hamburguesa para Móviles -->
+            <button class="navbar-toggler border-warning text-warning p-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <i class="fa-solid fa-bars fs-5"></i>
+            </button>
+
+            <div class="collapse navbar-collapse mt-3 mt-lg-0" id="navbarContent">
+                <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center ms-auto gap-2 gap-lg-3">
+                    {% if user %}
+                        <div class="text-white d-flex align-items-center justify-content-between justify-content-lg-start me-lg-2 py-1 py-lg-0 border-bottom border-secondary border-opacity-25 pb-2 pb-lg-0 border-lg-0">
+                            <span><i class="fa-solid fa-user-circle me-1"></i> <strong id="navUserName">{{ user.nombre }}</strong></span>
+                            <span class="badge {% if user.plan == 'admin' %}badge-admin{% elif user.plan == 'premium' %}badge-premium{% else %}badge-free{% endif %} ms-2">
+                                {% if user.plan == 'admin' %}<i class="fa-solid fa-shield-halved me-1"></i> ADMIN{% else %}PLAN {{ user.plan | upper }}{% endif %}
+                            </span>
+                        </div>
+                        <div class="bg-dark text-warning px-3 py-2 py-lg-1 rounded border border-warning small d-flex align-items-center justify-content-between justify-content-lg-center">
+                            <span><i class="fa-solid fa-coins me-1"></i> Tokens:</span>
+                            <strong id="navTokens">
+                                {% if user.plan == 'admin' %}
+                                    <i class="fa-solid fa-infinity"></i> Ilimitados
+                                {% else %}
+                                    {{ "{:,}".format(user.tokens_restantes) }}
+                                {% endif %}
+                            </strong>
+                        </div>
+                        
+                        <div class="d-flex flex-wrap gap-2 pt-2 pt-lg-0">
+                            <!-- Botón de Modo Oscuro / Claro -->
+                            <button class="btn btn-sm btn-outline-warning flex-fill flex-lg-grow-0" id="btnThemeToggle" onclick="toggleTheme()" title="Cambiar Tema (Oscuro / Claro)">
+                                <i class="fa-solid fa-sun" id="themeIcon"></i> <span class="d-inline d-lg-none ms-1">Tema</span>
+                            </button>
+                            <button class="btn btn-sm btn-outline-warning flex-fill flex-lg-grow-0" onclick="abrirHistorial()">
+                                <i class="fa-solid fa-clock-rotate-left me-1"></i> Historial
+                            </button>
+                            <button class="btn btn-sm btn-outline-warning flex-fill flex-lg-grow-0" data-bs-toggle="modal" data-bs-target="#perfilModal">
+                                <i class="fa-solid fa-user-gear me-1"></i> Perfil
+                            </button>
+                            {% if user.plan == 'free' %}
+                                <button class="btn btn-sm btn-outline-warning flex-fill flex-lg-grow-0" onclick="solicitarPremium()">
+                                    <i class="fa-solid fa-crown me-1"></i> Premium
+                                </button>
+                            {% endif %}
+                            <a href="/logout" class="btn btn-sm btn-outline-light flex-fill flex-lg-grow-0 text-center">
+                                <i class="fa-solid fa-right-from-bracket me-1"></i> Salir
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="d-flex align-items-center gap-2 pt-2 pt-lg-0">
+                            <!-- Botón de Modo Oscuro en vista no autenticada -->
+                            <button class="btn btn-sm btn-outline-warning flex-fill flex-lg-grow-0" id="btnThemeToggle" onclick="toggleTheme()" title="Cambiar Tema (Oscuro / Claro)">
+                                <i class="fa-solid fa-sun" id="themeIcon"></i> <span class="d-inline d-lg-none ms-1">Tema</span>
+                            </button>
+                            <a href="/login" class="btn btn-sm btn-warning fw-bold flex-fill flex-lg-grow-0 text-center">
+                                <i class="fa-solid fa-right-to-bracket me-1"></i> Iniciar Sesión
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-xl pb-5">
+        <!-- Banner Informativo de Políticas -->
+        <div class="alert policy-alert shadow-sm mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <i class="fa-solid fa-shield-halved text-warning me-2 fs-5"></i>
+                    <strong>Políticas de Acceso y Gestión de Tokens:</strong>
+                    <span class="ms-2">
+                        {% if user and user.plan == 'admin' %}
+                            <strong class="text-warning">Modo Administrador Activo:</strong> Subida de PDFs y consumo de Tokens <strong>completamente ilimitados</strong> para pruebas.
+                        {% else %}
+                            Plan Gratuito: <strong>Hasta 5 PDFs</strong> por consulta | Plan Premium: <strong>Hasta 20 PDFs</strong> y 500,000+ Tokens.
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row gx-lg-5">
+            <!-- Columna Izquierda: Formulario -->
+            <div class="col-lg-5 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-header-custom d-flex justify-content-between align-items-center">
+                        <span><i class="fa-solid fa-file-arrow-up text-warning me-2"></i> 1. Ingesta de Documentos</span>
+                        {% if user %}
+                            <span class="badge bg-dark text-warning border border-warning">
+                                Límite: {% if user.plan == 'admin' %}Ilimitado{% elif user.plan == 'free' %}5 PDFs{% else %}20 PDFs{% endif %}
+                            </span>
+                        {% endif %}
+                    </div>
+                    <div class="card-body p-4">
+                        <form id="uploadForm" class="d-flex flex-column gap-3">
+                            <div>
+                                <label class="form-label" for="tema">Tema de Investigación</label>
+                                <input type="text" class="form-control" id="tema" name="tema" placeholder="Ej. Aplicación de IA en la educación superior..." required>
+                            </div>
+                            
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label class="form-label mb-0">Corpus Científico (PDFs)</label>
+                                    <span id="selectedCountBadge" class="badge bg-primary d-none">0 archivos</span>
+                                </div>
+                                
+                                <!-- Caja Drag & Drop -->
+                                <label for="archivos" class="upload-area mb-2 w-100" id="dropArea" style="cursor: pointer; display: block;">
+                                    <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                                    <h6 class="fw-bold mb-1">Arrastra tus archivos aquí o haz clic para explorar</h6>
+                                    <p class="text-muted mb-0 small">
+                                        {% if user %}
+                                            {% if user.plan == 'admin' %}
+                                                <span class="text-success fw-bold"><i class="fa-solid fa-infinity me-1"></i> Modo Admin:</span> Sin límite de PDFs.
+                                            {% elif user.plan == 'free' %}
+                                                Plan Gratuito: Sube de 1 a 5 PDFs.
+                                            {% else %}
+                                                Plan Premium: Sube de 1 a 20 PDFs.
+                                            {% endif %}
+                                        {% else %}
+                                            Inicia sesión para subir tus archivos.
+                                        {% endif %}
+                                    </p>
+                                    <input type="file" id="archivos" name="archivos" accept=".pdf" multiple class="d-none">
+                                </label>
+                                
+                                <!-- Lista interactiva de archivos seleccionados -->
+                                <div id="fileListWrapper" class="d-none">
+                                    <div class="d-flex justify-content-between align-items-center mb-1 px-1">
+                                        <small class="text-muted fw-bold">Archivos listos para procesar:</small>
+                                        <button type="button" class="btn btn-link btn-sm text-danger text-decoration-none p-0" id="btnClearFiles">
+                                            <i class="fa-solid fa-trash-can me-1"></i> Quitar todos
+                                        </button>
+                                    </div>
+                                    <div class="file-list-box mb-2" id="fileListItems"></div>
+                                    <div id="fileValidationAlert" class="small fw-bold text-danger d-none"></div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-gold w-100 py-3 mt-1" id="btnSubmitForm" {% if not user %}disabled{% endif %}>
+                                <i class="fa-solid fa-wand-magic-sparkles me-2"></i> 
+                                <span id="btnText">{% if user %}Procesar con IA y Generar Reporte{% else %}Inicia Sesión para Procesar{% endif %}</span>
+                                <div id="btnSpinner" class="spinner-border spinner-border-sm text-dark ms-2 d-none" role="status"></div>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Resultados -->
+            <div class="col-lg-7 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header-custom">
+                        <i class="fa-solid fa-network-wired text-primary me-2"></i> 2. Análisis y Resultados (RAG)
+                    </div>
+                    <div class="card-body p-5 d-flex flex-column justify-content-center align-items-center text-center" id="emptyState" style="min-height: 400px;">
+                        <i class="fa-solid fa-robot text-muted mb-3" style="font-size: 60px; opacity: 0.3;"></i>
+                        <h5 class="text-muted">Esperando procesamiento...</h5>
+                        <p class="text-muted small">Los metadatos extraídos vía API y el documento generado por Ollama aparecerán aquí.</p>
+                    </div>
+
+                    <div class="card-body p-4 d-none d-flex flex-column" id="resultadosDiv" style="min-height: 400px;">
+                        <div class="alert alert-success bg-success text-white border-0 shadow-sm mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div><i class="fa-solid fa-circle-check me-2"></i> <strong>¡Análisis Completado!</strong></div>
+                                <div class="badge bg-light text-dark"><i class="fa-solid fa-coins text-warning me-1"></i> Consumo: <span id="tokensConsumidos">0</span> tokens</div>
+                            </div>
+                        </div>
+                        
+                        <h6 class="fw-bold mb-3"><i class="fa-solid fa-microscope text-primary me-2"></i> Auditoría Científica y Extracción de Brechas (Llama 3.1)</h6>
+                        
+                        <div id="diagnosticoDiv" class="alert alert-primary border-0 shadow-sm text-start mb-3 d-none">
+                            <h6 class="fw-bold mb-1 text-primary"><i class="fa-solid fa-brain me-2"></i> Diagnóstico del Estado del Arte:</h6>
+                            <p id="diagnosticoTexto" class="mb-2 small text-dark"></p>
+                            <div id="taxonomiaBadges" class="d-flex flex-wrap gap-2"></div>
+                        </div>
+
+                        <!-- Barra de Acción Superior del Reporte -->
+                        <div class="card p-3 mb-3 border-warning border-opacity-75 shadow-sm" style="background-color: var(--file-item-bg);">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <div>
+                                    <h6 class="fw-bold mb-0 text-warning"><i class="fa-solid fa-file-invoice me-2"></i> Reporte del Estado del Arte y Brechas</h6>
+                                    <small class="text-muted">Documento estructurado con Llama 3.1 según la metodología DSRM</small>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-warning btn-sm fw-bold shadow-sm" onclick="abrirVistaPreviaReporte()">
+                                        <i class="fa-solid fa-eye me-1"></i> Vista Previa del Reporte General
+                                    </button>
+                                    <a id="btnDescargarTop" href="#" class="btn btn-outline-warning btn-sm fw-bold shadow-sm">
+                                        <i class="fa-solid fa-file-word me-1"></i> Descargar (.docx)
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive mb-4 flex-grow-1">
+                            <table class="table table-hover table-bordered align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 48%;">Artículo & Brecha Identificada</th>
+                                        <th style="width: 32%;">Revista & DOI (Acceso 1-Clic)</th>
+                                        <th class="text-center" style="width: 20%;">Clasificación DSRM</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaCuerpo"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="row g-2 mt-3">
+                            <div class="col-sm-6">
+                                <button type="button" class="btn btn-outline-warning w-100 py-2 fw-bold shadow-sm" onclick="abrirVistaPreviaReporte()">
+                                    <i class="fa-solid fa-file-lines me-2"></i> Vista Previa del Reporte
+                                </button>
+                            </div>
+                            <div class="col-sm-6">
+                                <a id="btnDescargar" href="#" class="btn btn-download w-100 py-2 shadow-sm">
+                                    <i class="fa-solid fa-file-word me-2"></i> Descargar Reporte (.docx)
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE HISTORIAL -->
+    <div class="modal fade" id="historialModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content shadow">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title"><i class="fa-solid fa-clock-rotate-left text-warning me-2"></i> Mi Historial de Análisis</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4" style="max-height: 70vh; overflow-y: auto;">
+                    <div id="historialSpinner" class="text-center py-5">
+                        <div class="spinner-border text-warning" role="status"></div>
+                        <p class="text-muted mt-2 mb-0">Cargando tus análisis anteriores...</p>
+                    </div>
+
+                    <div id="historialVacio" class="text-center py-5 d-none">
+                        <i class="fa-solid fa-folder-open text-muted mb-3" style="font-size: 50px; opacity: 0.4;"></i>
+                        <h6 class="text-muted">Aún no tienes análisis registrados.</h6>
+                        <p class="small text-muted">Cuando proceses tus primeros PDFs, podrás consultarlos y volver a descargar los reportes aquí.</p>
+                    </div>
+
+                    <div id="historialLista" class="d-flex flex-column gap-3 d-none"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONFIGURACIÓN DE PERFIL -->
+    <div class="modal fade" id="perfilModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content shadow">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title"><i class="fa-solid fa-user-gear text-warning me-2"></i> Configuración de Perfil</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="formPerfil">
+                    <div class="modal-body p-4">
+                        <div id="perfilAlert" class="alert d-none mb-3"></div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Nombre de Perfil</label>
+                            <input type="text" class="form-control" id="perfilNombre" value="{{ user.nombre if user else '' }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Usuario / Identificador</label>
+                            <input type="text" class="form-control" value="{{ user.username or user.email if user else '' }}" disabled readonly>
+                            <div class="form-text text-muted">El identificador único no se puede cambiar.</div>
+                        </div>
+
+                        <hr class="my-3">
+                        <h6 class="fw-bold mb-2"><i class="fa-solid fa-key me-1 text-warning"></i> Cambiar Contraseña (Opcional)</h6>
+
+                        <div class="mb-3">
+                            <label class="form-label">Contraseña Actual</label>
+                            <input type="password" class="form-control" id="perfilPassActual" placeholder="Ingresa tu contraseña actual">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nueva Contraseña</label>
+                            <input type="password" class="form-control" id="perfilPassNueva" placeholder="Mínimo 6 caracteres">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-warning fw-bold" id="btnGuardarPerfil">Guardar Cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL VISTA PREVIA PDF -->
+    <div class="modal fade" id="pdfPreviewModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered" style="max-width: 92vw;">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-dark text-white py-2 px-3 border-secondary">
+                    <h6 class="modal-title d-flex align-items-center text-truncate me-3" id="pdfPreviewTitulo" style="max-width: 70vw;">
+                        <i class="fa-solid fa-file-pdf text-danger me-2"></i> Vista Previa del Artículo
+                    </h6>
+                    <div class="d-flex align-items-center gap-2 ms-auto">
+                        <a id="btnDescargarPdfModal" href="#" download class="btn btn-sm btn-outline-light py-1 px-2" style="font-size: 0.8rem;">
+                            <i class="fa-solid fa-download me-1 text-primary"></i> Descargar PDF
+                        </a>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                </div>
+                <div class="modal-body p-0" style="height: 78vh; background-color: #1a1a1a;">
+                    <iframe id="pdfPreviewIframe" src="" style="width: 100%; height: 100%; border: none;"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL VISTA PREVIA DEL REPORTE (.DOCX) -->
+    <div class="modal fade" id="reportePreviewModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable modal-dialog-centered" style="max-width: 92vw;">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-dark text-white py-2 px-3 border-secondary">
+                    <h6 class="modal-title d-flex align-items-center text-truncate me-3">
+                        <i class="fa-solid fa-file-lines text-warning me-2"></i> Vista Previa del Informe de Estado del Arte y Brechas
+                    </h6>
+                    <div class="d-flex align-items-center gap-2 ms-auto">
+                        <a id="btnDescargarReporteModal" href="#" class="btn btn-sm btn-warning fw-bold text-dark py-1 px-3" style="font-size: 0.82rem;">
+                            <i class="fa-solid fa-file-word me-1"></i> Descargar (.docx)
+                        </a>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                </div>
+                <div class="modal-body p-4 p-md-5" id="reportePreviewContenido" style="max-height: 78vh; overflow-y: auto;">
+                    <!-- Rellenado dinámicamente con estilo de paper académico -->
+                </div>
+                <div class="modal-footer bg-dark border-secondary py-2">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+                    <a id="btnDescargarReporteModalFooter" href="#" class="btn btn-warning btn-sm fw-bold text-dark">
+                        <i class="fa-solid fa-file-word me-1"></i> Descargar Reporte Completo (.docx)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // --- GESTIÓN DE TEMA OSCURO / CLARO ---
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            const icon = document.getElementById('themeIcon');
+            if (icon) {
+                if (theme === 'dark') {
+                    icon.className = 'fa-solid fa-sun';
+                } else {
+                    icon.className = 'fa-solid fa-moon';
+                }
+            }
+            localStorage.setItem('capstone_theme', theme);
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme') || 'dark';
+            const next = current === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+        }
+
+        // Sincronizar icono con tema inicial
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+            applyTheme(currentTheme);
+        });
+
+        // --- GESTIÓN INTERACTIVA DE ARCHIVOS ---
+        let selectedFiles = [];
+        const dropArea = document.getElementById('dropArea');
+        const fileInput = document.getElementById('archivos');
+        const fileListWrapper = document.getElementById('fileListWrapper');
+        const fileListItems = document.getElementById('fileListItems');
+        const selectedCountBadge = document.getElementById('selectedCountBadge');
+        const fileValidationAlert = document.getElementById('fileValidationAlert');
+        const btnClearFiles = document.getElementById('btnClearFiles');
+        const btnSubmit = document.getElementById('btnSubmitForm');
+
+        const isFree = {% if user and user.plan == 'free' %}true{% else %}false{% endif %};
+        const isPremium = {% if user and user.plan == 'premium' %}true{% else %}false{% endif %};
+        const isAdmin = {% if user and user.plan == 'admin' %}true{% else %}false{% endif %};
+
+        // Click para seleccionar archivos
+        dropArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // Eventos Drag & Drop
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropArea.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropArea.classList.add('drag-over');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropArea.classList.remove('drag-over');
+            }, false);
+        });
+
+        dropArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropArea.classList.remove('drag-over');
+            const dt = e.dataTransfer;
+            if (dt && dt.files && dt.files.length > 0) {
+                addFiles(Array.from(dt.files));
+            }
+        });
+
+        window.addEventListener('dragover', (e) => e.preventDefault(), false);
+        window.addEventListener('drop', (e) => e.preventDefault(), false);
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                addFiles(Array.from(e.target.files));
+                fileInput.value = '';
+            }
+        });
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        function addFiles(newFiles) {
+            const pdfs = newFiles.filter(f => f.name.toLowerCase().endsWith('.pdf'));
+            if (pdfs.length < newFiles.length) {
+                alert("Algunos archivos fueron ignorados porque no tienen extensión .pdf.");
+            }
+
+            pdfs.forEach(file => {
+                if (!selectedFiles.some(existing => existing.name === file.name && existing.size === file.size)) {
+                    selectedFiles.push(file);
+                }
+            });
+
+            renderFileList();
+        }
+
+        window.removeFileAt = function(index) {
+            selectedFiles.splice(index, 1);
+            renderFileList();
+        };
+
+        btnClearFiles.addEventListener('click', () => {
+            selectedFiles = [];
+            renderFileList();
+        });
+
+        function renderFileList() {
+            fileListItems.innerHTML = '';
+            const count = selectedFiles.length;
+
+            if (count === 0) {
+                fileListWrapper.classList.add('d-none');
+                selectedCountBadge.classList.add('d-none');
+                fileValidationAlert.classList.add('d-none');
+                return;
+            }
+
+            fileListWrapper.classList.remove('d-none');
+            selectedCountBadge.classList.remove('d-none');
+            selectedCountBadge.innerText = `${count} ${count === 1 ? 'archivo' : 'archivos'}`;
+
+            selectedFiles.forEach((file, idx) => {
+                const item = document.createElement('div');
+                item.className = 'file-item';
+                item.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <i class="fa-solid fa-file-pdf text-danger me-2 fs-5"></i>
+                        <div>
+                            <div class="file-name" title="${file.name}">${file.name}</div>
+                            <span class="file-size">${formatFileSize(file.size)}</span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-remove-file" title="Quitar archivo" onclick="removeFileAt(${idx})">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                `;
+                fileListItems.appendChild(item);
+            });
+
+            // Validar límites
+            fileValidationAlert.classList.add('d-none');
+            if (!isAdmin) {
+                if (isFree && count > 5) {
+                    fileValidationAlert.innerText = `⚠️ El Plan Gratuito solo permite un máximo de 5 PDFs (Has seleccionado ${count}).`;
+                    fileValidationAlert.classList.remove('d-none');
+                } else if (isPremium && count > 20) {
+                    fileValidationAlert.innerText = `⚠️ El Plan Premium permite hasta 20 PDFs (Has seleccionado ${count}).`;
+                    fileValidationAlert.classList.remove('d-none');
+                }
+            }
+        }
+
+        // --- HISTORIAL AJAX ---
+        async function abrirHistorial() {
+            const modalEl = document.getElementById('historialModal');
+            const modal = new bootstrap.Modal(modalEl);
+            modal.show();
+
+            const spinner = document.getElementById('historialSpinner');
+            const emptyState = document.getElementById('historialVacio');
+            const listContainer = document.getElementById('historialLista');
+
+            spinner.classList.remove('d-none');
+            emptyState.classList.add('d-none');
+            listContainer.classList.add('d-none');
+            listContainer.innerHTML = '';
+
+            try {
+                const res = await fetch('/historial');
+                const data = await res.json();
+                spinner.classList.add('d-none');
+
+                if (!res.ok || data.length === 0) {
+                    emptyState.classList.remove('d-none');
+                    return;
+                }
+
+                listContainer.classList.remove('d-none');
+                data.forEach((item, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'card p-3 rounded-3';
+                    card.style.backgroundColor = 'var(--history-card-bg)';
+                    card.style.borderColor = 'var(--history-card-border)';
+                    
+                    let archivosHtml = '';
+                    if (item.archivos && item.archivos.length > 0) {
+                        archivosHtml = `
+                            <div class="mt-2 pt-2 border-top" style="border-color: var(--border-color) !important;">
+                                <small class="text-muted fw-bold d-block mb-1">Archivos PDF analizados (${item.archivos.length}):</small>
+                                <div class="d-flex flex-wrap gap-2">
+                                    ${item.archivos.map(arch => `
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="${arch.url}" download class="btn btn-outline-secondary py-1 px-2" style="font-size: 0.8rem;">
+                                                <i class="fa-solid fa-file-pdf text-danger me-1"></i> ${arch.nombre}
+                                                <i class="fa-solid fa-download ms-1 text-primary"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-outline-info py-1 px-2" style="font-size: 0.8rem;" onclick="abrirVistaPreviaPDF('${arch.url}', '${encodeURIComponent(arch.nombre)}')">
+                                                <i class="fa-solid fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    const jsonItemStr = encodeURIComponent(JSON.stringify(item));
+
+                    card.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                            <div>
+                                <h6 class="fw-bold mb-1" style="color: var(--text-main);">${item.tema}</h6>
+                                <small class="text-muted"><i class="fa-regular fa-calendar me-1"></i> ${item.fecha}</small>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-dark text-light border" style="border-color: var(--border-color) !important;"><i class="fa-solid fa-file-lines me-1 text-primary"></i> ${item.cant_archivos} PDFs</span>
+                                <span class="badge bg-dark text-warning border" style="border-color: var(--border-color) !important;"><i class="fa-solid fa-coins me-1"></i> ${item.tokens_consumidos.toLocaleString()} tokens</span>
+                            </div>
+                        </div>
+
+                        ${archivosHtml}
+
+                        <div class="d-flex justify-content-end flex-wrap gap-2 mt-3 pt-2 border-top" style="border-color: var(--border-color) !important;">
+                            ${item.articulos && item.articulos.length > 0 ? `
+                                <button type="button" class="btn btn-sm btn-outline-warning" onclick="previsualizarDesdeHistorial('${jsonItemStr}')">
+                                    <i class="fa-solid fa-file-invoice me-1"></i> Previsualizar Reporte
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-light" onclick="cargarEnPantalla('${jsonItemStr}')">
+                                    <i class="fa-solid fa-table me-1"></i> Ver en Pantalla
+                                </button>
+                            ` : ''}
+                            ${item.descarga_word ? `
+                                <a href="${item.descarga_word}" class="btn btn-sm btn-warning fw-bold text-dark">
+                                    <i class="fa-solid fa-file-word me-1"></i> Descargar (.docx)
+                                </a>
+                            ` : ''}
+                        </div>
+                    `;
+                    listContainer.appendChild(card);
+                });
+            } catch (err) {
+                spinner.classList.add('d-none');
+                emptyState.classList.remove('d-none');
+            }
+        }
+
+        window.previsualizarDesdeHistorial = function(encodedItem) {
+            const item = JSON.parse(decodeURIComponent(encodedItem));
+            window.ultimoAnalisis = item;
+            const modalEl = document.getElementById('historialModal');
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            if (modal) modal.hide();
+            abrirVistaPreviaReporte();
+        };
+
+        window.cargarEnPantalla = function(encodedItem) {
+            const item = JSON.parse(decodeURIComponent(encodedItem));
+            window.ultimoAnalisis = item;
+            const modalEl = document.getElementById('historialModal');
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            if (modal) modal.hide();
+
+            const tbody = document.getElementById('tablaCuerpo');
+            tbody.innerHTML = '';
+            item.articulos.forEach(art => {
+                let badgeClass = "bg-warning text-dark";
+                if (art.clasificacion === "Resuelve la brecha") badgeClass = "bg-success";
+                else if (art.clasificacion === "No resuelve la brecha") badgeClass = "bg-danger";
+                
+                const pdfUrl = art.pdf_url || (art.archivo ? `/descargar-archivo/${item.doc_id}/${art.archivo}` : '#');
+                const archivoSeguro = encodeURIComponent(art.archivo || 'documento.pdf');
+
+                const rawDoi = art.doi || '';
+                const cleanDoi = rawDoi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').trim();
+                const doiUrl = cleanDoi ? `https://doi.org/${cleanDoi}` : '#';
+
+                tbody.innerHTML += `<tr>
+                    <td class="small">
+                        <div class="d-flex justify-content-between align-items-center mb-1 gap-2">
+                            <strong class="text-dark" title="${art.archivo}"><i class="fa-regular fa-file-pdf text-danger me-1"></i> ${art.archivo}</strong>
+                            <button type="button" class="btn btn-sm btn-danger text-white py-1 px-2 fw-bold shadow-sm d-inline-flex align-items-center flex-shrink-0" style="font-size:0.75rem; border-radius: 6px;" onclick="abrirVistaPreviaPDF('${pdfUrl}', '${archivoSeguro}')" title="Ver documento PDF en el visor interactivo">
+                                <i class="fa-solid fa-eye me-1"></i> Ver PDF
+                            </button>
+                        </div>
+                        ${art.titulo ? `<div class="text-muted" style="font-size:0.78rem; line-height:1.25;">${art.titulo}</div>` : ''}
+                        ${art.brecha_identificada ? `<div class="text-primary mt-1" style="font-size:0.8rem;"><strong><i class="fa-solid fa-triangle-exclamation me-1"></i> Brecha:</strong> ${art.brecha_identificada}</div>` : ''}
+                    </td>
+                    <td class="small fw-semibold text-secondary">
+                        <div>${art.revista || 'Revista Científica Scopus Q1'}</div>
+                        <div class="mt-1">
+                            ${cleanDoi ? `
+                                <a href="${doiUrl}" target="_blank" rel="noopener noreferrer" class="badge bg-primary text-white border text-decoration-none d-inline-flex align-items-center py-1 px-2 shadow-sm" style="font-size:0.75rem;" title="Abrir publicación científica en nueva pestaña con 1 solo clic">
+                                    <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> ${cleanDoi}
+                                </a>
+                            ` : `<span class="badge bg-light text-muted border">Sin DOI</span>`}
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <span class="badge bg-primary mb-1">${art.cuartil || 'Q1'}</span><br>
+                        <span class="badge ${badgeClass} p-1 px-2">${art.clasificacion || 'Analizado'}</span>
+                    </td>
+                </tr>`;
+            });
+
+            if (item.resumen_ia) {
+                const diagDiv = document.getElementById('diagnosticoDiv');
+                if (diagDiv) {
+                    diagDiv.classList.remove('d-none');
+                    document.getElementById('diagnosticoTexto').innerText = item.resumen_ia;
+                }
+            }
+
+            document.getElementById('tokensConsumidos').innerText = item.tokens_consumidos.toLocaleString();
+            if (item.descarga_word) {
+                document.getElementById('btnDescargar').href = item.descarga_word;
+                const btnTop = document.getElementById('btnDescargarTop');
+                if (btnTop) btnTop.href = item.descarga_word;
+            }
+            document.getElementById('emptyState').classList.add('d-none');
+            document.getElementById('resultadosDiv').classList.remove('d-none');
+            document.getElementById('resultadosDiv').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        // --- ACTUALIZAR PERFIL AJAX ---
+        document.getElementById('formPerfil').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const alertBox = document.getElementById('perfilAlert');
+            alertBox.className = 'alert d-none';
+            const btn = document.getElementById('btnGuardarPerfil');
+            btn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('nombre', document.getElementById('perfilNombre').value);
+            const passActual = document.getElementById('perfilPassActual').value;
+            const passNueva = document.getElementById('perfilPassNueva').value;
+            if (passNueva) {
+                formData.append('password_actual', passActual);
+                formData.append('password_nueva', passNueva);
+            }
+
+            try {
+                const res = await fetch('/perfil/actualizar', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (res.ok) {
+                    alertBox.className = 'alert alert-success';
+                    alertBox.innerText = data.mensaje;
+                    document.getElementById('navUserName').innerText = data.nombre;
+                    document.getElementById('perfilPassActual').value = '';
+                    document.getElementById('perfilPassNueva').value = '';
+                    setTimeout(() => {
+                        const modalEl = document.getElementById('perfilModal');
+                        const modal = bootstrap.Modal.getInstance(modalEl);
+                        if (modal) modal.hide();
+                    }, 1500);
+                } else {
+                    alertBox.className = 'alert alert-danger';
+                    alertBox.innerText = data.error || 'Error al actualizar perfil.';
+                }
+            } catch (err) {
+                alertBox.className = 'alert alert-danger';
+                alertBox.innerText = 'Error al conectar con el servidor.';
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // --- SOLICITAR PREMIUM AJAX ---
+        async function solicitarPremium() {
+            if (confirm("¿Deseas pasar al Plan Premium para subir hasta 20 PDFs y obtener 500,000 Tokens extra?")) {
+                const formData = new FormData();
+                formData.append('nuevo_plan', 'premium');
+                const res = await fetch('/cambiar-plan', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (res.ok) {
+                    alert("¡Felicidades! Ahora estás en el Plan Premium.");
+                    location.reload();
+                } else {
+                    alert(data.error);
+                }
+            }
+        }
+
+        // --- ENVIAR PROCESAMIENTO ---
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (selectedFiles.length === 0) {
+                alert("Por favor arrastra o selecciona al menos 1 archivo PDF.");
+                return;
+            }
+
+            if (!isAdmin) {
+                if (isFree && selectedFiles.length > 5) {
+                    alert("El Plan Gratuito solo permite un máximo de 5 PDFs.");
+                    return;
+                }
+                if (isPremium && selectedFiles.length > 20) {
+                    alert("El Plan Premium permite hasta 20 PDFs.");
+                    return;
+                }
+            }
+
+            btnSubmit.disabled = true;
+            document.getElementById('btnText').innerText = 'Consultando APIs y calculando Tokens con Llama...';
+            document.getElementById('btnSpinner').classList.remove('d-none');
+
+            const formData = new FormData();
+            formData.append('tema', document.getElementById('tema').value);
+            selectedFiles.forEach(file => {
+                formData.append('archivos', file);
+            });
+
+            try {
+                const response = await fetch('/procesar', { method: 'POST', body: formData });
+                let data = null;
+                const contentType = response.headers.get("content-type") || "";
+                if (contentType.includes("application/json")) {
+                    data = await response.json();
+                } else {
+                    const errorText = await response.text();
+                    console.error("Respuesta no-JSON recibida:", response.status, errorText);
+                }
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        alert("Tu sesión ha expirado o no estás autenticado. Por favor inicia sesión nuevamente.");
+                        window.location.href = "/login";
+                        return;
+                    }
+                    const errorMsg = (data && data.error) ? data.error : `Error del servidor (${response.status} ${response.statusText}). Por favor intenta nuevamente.`;
+                    alert(errorMsg);
+                    return;
+                }
+
+                if (!data) {
+                    alert("El servidor no devolvió una respuesta válida. Verifica los archivos e intenta de nuevo.");
+                    return;
+                }
+
+                window.ultimoAnalisis = data;
+                const tbody = document.getElementById('tablaCuerpo');
+                tbody.innerHTML = '';
+                    data.articulos.forEach(art => {
+                        let badgeClass = "bg-warning text-dark";
+                        if (art.clasificacion === "Resuelve la brecha") badgeClass = "bg-success";
+                        else if (art.clasificacion === "No resuelve la brecha") badgeClass = "bg-danger";
+                        
+                        const pdfUrl = art.pdf_url || (art.archivo ? `/descargar-archivo/${data.doc_id}/${art.archivo}` : '#');
+                        const archivoSeguro = encodeURIComponent(art.archivo || 'documento.pdf');
+
+                        const rawDoi = art.doi || '';
+                        const cleanDoi = rawDoi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').trim();
+                        const doiUrl = cleanDoi ? `https://doi.org/${cleanDoi}` : '#';
+
+                        tbody.innerHTML += `<tr>
+                            <td class="small">
+                                <div class="d-flex justify-content-between align-items-center mb-1 gap-2">
+                                    <strong class="text-dark" title="${art.archivo}"><i class="fa-regular fa-file-pdf text-danger me-1"></i> ${art.archivo}</strong>
+                                    <button type="button" class="btn btn-sm btn-danger text-white py-1 px-2 fw-bold shadow-sm d-inline-flex align-items-center flex-shrink-0" style="font-size:0.75rem; border-radius: 6px;" onclick="abrirVistaPreviaPDF('${pdfUrl}', '${archivoSeguro}')" title="Ver documento PDF en el visor interactivo">
+                                        <i class="fa-solid fa-eye me-1"></i> Ver PDF
+                                    </button>
+                                </div>
+                                ${art.titulo ? `<div class="text-muted" style="font-size:0.78rem; line-height:1.25;">${art.titulo}</div>` : ''}
+                                ${art.brecha_identificada ? `<div class="text-primary mt-1" style="font-size:0.8rem;"><strong><i class="fa-solid fa-triangle-exclamation me-1"></i> Brecha:</strong> ${art.brecha_identificada}</div>` : ''}
+                            </td>
+                            <td class="small fw-semibold text-secondary">
+                                <div>${art.revista || 'Revista Científica Scopus Q1'}</div>
+                                <div class="mt-1">
+                                    ${cleanDoi ? `
+                                        <a href="${doiUrl}" target="_blank" rel="noopener noreferrer" class="badge bg-primary text-white border text-decoration-none d-inline-flex align-items-center py-1 px-2 shadow-sm" style="font-size:0.75rem;" title="Abrir publicación científica en nueva pestaña con 1 solo clic">
+                                            <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> ${cleanDoi}
+                                        </a>
+                                    ` : `<span class="badge bg-light text-muted border">Sin DOI</span>`}
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-primary mb-1">${art.cuartil}</span><br>
+                                <span class="badge ${badgeClass} p-1 px-2">${art.clasificacion || 'Analizado'}</span>
+                            </td>
+                        </tr>`;
+                    });
+
+                    if (data.diagnostico_estado_del_arte) {
+                        const diagDiv = document.getElementById('diagnosticoDiv');
+                        if (diagDiv) {
+                            diagDiv.classList.remove('d-none');
+                            document.getElementById('diagnosticoTexto').innerText = data.diagnostico_estado_del_arte;
+                            const taxDiv = document.getElementById('taxonomiaBadges');
+                            if (taxDiv && data.distribucion_taxonomica) {
+                                taxDiv.innerHTML = '';
+                                for (const [k, v] of Object.entries(data.distribucion_taxonomica)) {
+                                    let bColor = 'bg-secondary';
+                                    if (k.includes('Resuelve la brecha')) bColor = 'bg-success';
+                                    else if (k.includes('a medias')) bColor = 'bg-warning text-dark';
+                                    else if (k.includes('No resuelve')) bColor = 'bg-danger';
+                                    taxDiv.innerHTML += `<span class="badge ${bColor}">${k}: ${v}</span>`;
+                                }
+                            }
+                        }
+                    }
+                    
+                    document.getElementById('tokensConsumidos').innerText = data.user_stats.tokens_consumidos.toLocaleString();
+                    if (data.user_stats.plan !== 'admin') {
+                        document.getElementById('navTokens').innerText = data.user_stats.tokens_restantes.toLocaleString() + ' Tokens';
+                    }
+                    document.getElementById('btnDescargar').href = data.descarga_url;
+                    const btnTop = document.getElementById('btnDescargarTop');
+                    if (btnTop) btnTop.href = data.descarga_url;
+                    document.getElementById('emptyState').classList.add('d-none');
+                    document.getElementById('resultadosDiv').classList.remove('d-none');
+                    
+                    // Limpiar formulario y archivos cargados tras éxito
+                    selectedFiles = [];
+                    renderFileList();
+                    document.getElementById('tema').value = '';
+            } catch (error) {
+                console.error("Error al procesar:", error);
+                alert("Error de conexión con la plataforma. Por favor intenta nuevamente.");
+            } finally {
+                document.getElementById('btnText').innerText = 'Procesar con IA y Generar Reporte';
+                document.getElementById('btnSpinner').classList.add('d-none');
+                btnSubmit.disabled = false;
+            }
+        });
+
+        // --- FUNCIONES DE VISTA PREVIA (PDF Y REPORTE ACADÉMICO) ---
+        window.ultimoAnalisis = null;
+
+        window.abrirVistaPreviaPDF = function(url, nombreCodificado) {
+            const nombre = decodeURIComponent(nombreCodificado || 'Documento.pdf');
+            const modalEl = document.getElementById('pdfPreviewModal');
+            const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            
+            document.getElementById('pdfPreviewTitulo').innerHTML = `<i class="fa-solid fa-file-pdf text-danger me-2"></i> ${nombre}`;
+            document.getElementById('btnDescargarPdfModal').href = url;
+            document.getElementById('pdfPreviewIframe').src = url;
+            
+            modal.show();
+        };
+
+        const pdfModalEl = document.getElementById('pdfPreviewModal');
+        if (pdfModalEl) {
+            pdfModalEl.addEventListener('hidden.bs.modal', function () {
+                document.getElementById('pdfPreviewIframe').src = '';
+            });
+        }
+
+        window.abrirVistaPreviaReporte = function() {
+            const data = window.ultimoAnalisis;
+            if (!data || !data.articulos || data.articulos.length === 0) {
+                alert("No hay un reporte activo para previsualizar. Por favor procesa o carga un análisis.");
+                return;
+            }
+
+            const tema = data.tema || (document.getElementById('tema') ? document.getElementById('tema').value : '') || 'Inteligencia Artificial y Auditoría de Brechas';
+            const fecha = new Date().toLocaleString();
+            const articulos = data.articulos;
+            const diag = data.diagnostico_estado_del_arte || data.resumen_ia || "Brecha de investigación identificada en el corpus analizado.";
+            const descargaUrl = data.descarga_url || data.descarga_word || '#';
+
+            // Configurar botones de descarga en el modal
+            document.getElementById('btnDescargarReporteModal').href = descargaUrl;
+            document.getElementById('btnDescargarReporteModalFooter').href = descargaUrl;
+
+            // Generar tabla resumen
+            let tablaResumenHtml = `
+                <div class="table-responsive my-3">
+                    <table class="academic-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 5%;">#</th>
+                                <th style="width: 25%;">Documento / Año</th>
+                                <th style="width: 20%;">DOI / Revista</th>
+                                <th style="width: 15%;">Nivel Resolución</th>
+                                <th style="width: 15%;">Tipo de Brecha</th>
+                                <th style="width: 20%;">Brecha Identificada</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            articulos.forEach((art, idx) => {
+                let badgeColor = '#ef4444';
+                if (art.clasificacion === 'Resuelve la brecha') badgeColor = '#10b981';
+                else if (art.clasificacion === 'Resuelve a medias') badgeColor = '#f59e0b';
+
+                const rawDoi = art.doi || '';
+                const cleanDoi = rawDoi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').trim();
+                const doiUrl = cleanDoi ? `https://doi.org/${cleanDoi}` : '#';
+
+                tablaResumenHtml += `
+                    <tr>
+                        <td class="text-center fw-bold">${idx + 1}</td>
+                        <td><strong>${art.titulo ? art.titulo.substring(0, 55) + '...' : art.archivo}</strong><br><small class="text-muted">(${art.anio || '2026'})</small></td>
+                        <td>
+                            ${cleanDoi ? `
+                                <a href="${doiUrl}" target="_blank" rel="noopener noreferrer" class="badge bg-primary text-white text-decoration-none shadow-sm d-inline-flex align-items-center mb-1">
+                                    <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> ${cleanDoi}
+                                </a>
+                            ` : '<small class="text-muted">Sin DOI</small>'}
+                            <br><span class="badge bg-secondary" style="font-size:0.68rem;">${art.revista || 'Scopus Q1'}</span>
+                        </td>
+                        <td class="text-center"><span class="badge" style="background-color: ${badgeColor}; font-size:0.75rem;">${art.clasificacion || 'Analizado'}</span></td>
+                        <td><small>${art.tipo_brecha || 'Brecha metodológica'}</small></td>
+                        <td><small>${art.brecha_identificada ? art.brecha_identificada.substring(0, 115) + '...' : 'N/A'}</small></td>
+                    </tr>
+                `;
+            });
+            tablaResumenHtml += `</tbody></table></div>`;
+
+            // Generar detalle por documento
+            let auditoriaDetalladaHtml = '';
+            articulos.forEach((art, idx) => {
+                const pdfUrl = art.pdf_url || (art.archivo ? `/descargar-archivo/${data.doc_id}/${art.archivo}` : '#');
+                const archivoSeguro = encodeURIComponent(art.archivo || 'documento.pdf');
+
+                const rawDoi = art.doi || '';
+                const cleanDoi = rawDoi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').trim();
+                const doiUrl = cleanDoi ? `https://doi.org/${cleanDoi}` : '#';
+
+                auditoriaDetalladaHtml += `
+                    <div class="border rounded p-3 mb-3" style="background-color: var(--file-item-bg); border-color: var(--border-color) !important;">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                            <h6 class="fw-bold mb-0 text-primary">Documento #${idx + 1}: ${art.titulo || art.archivo}</h6>
+                            ${pdfUrl !== '#' ? `
+                                <button type="button" class="btn btn-sm btn-danger text-white py-1 px-2 fw-bold shadow-sm d-inline-flex align-items-center" style="font-size: 0.76rem;" onclick="abrirVistaPreviaPDF('${pdfUrl}', '${archivoSeguro}')">
+                                    <i class="fa-solid fa-eye me-1"></i> Ver PDF original
+                                </button>
+                            ` : ''}
+                        </div>
+                        <p class="small text-muted mb-2">
+                            <strong>Autores:</strong> ${art.autores_apa || 'Autores'} (${art.anio || '2026'}) | 
+                            <strong>DOI:</strong> ${cleanDoi ? `<a href="${doiUrl}" target="_blank" rel="noopener noreferrer" class="badge bg-primary text-white text-decoration-none ms-1"><i class="fa-solid fa-arrow-up-right-from-square me-1"></i> ${cleanDoi}</a>` : 'Sin DOI'} | 
+                            <strong>Revista:</strong> ${art.revista || 'Revista Científica'} (${art.cuartil || 'Q1'})
+                        </p>
+                        <div class="mb-2">
+                            <span class="badge bg-dark border text-light me-1">Resolución: <strong>${art.clasificacion || 'Resuelve a medias'}</strong></span>
+                            <span class="badge bg-dark border text-warning">Tipo: <strong>${art.tipo_brecha || 'Brecha metodológica'}</strong></span>
+                            <span class="badge bg-dark border text-info ms-1">Confianza: <strong>${Math.round((art.confianza || 0.85) * 100)}%</strong></span>
+                        </div>
+                        <p class="mb-1 small"><strong>Brecha u Oportunidad Detectada:</strong> ${art.brecha_identificada || 'N/A'}</p>
+                        <div class="academic-quote small mb-2">
+                            <strong>Evidencia Textual Extraída (Anclaje Directo):</strong><br>
+                            "${art.evidencia_textual || 'N/A'}"
+                        </div>
+                        <p class="small mb-1"><strong>Justificación Metodológica:</strong> ${art.justificacion_metodologica || 'Validación experimental cruzada requerida.'}</p>
+                        <p class="small mb-0 text-muted"><strong>Trabajos Futuros Sugeridos:</strong> ${art.trabajos_futuros_sugeridos || 'Desarrollar extensiones empíricas representativas.'}</p>
+                    </div>
+                `;
+            });
+
+            // Generar referencias APA
+            let refsHtml = '<ol class="small ps-3 mb-0">';
+            articulos.forEach(art => {
+                const rawDoi = art.doi || '';
+                const cleanDoi = rawDoi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').trim();
+                const doiUrl = cleanDoi ? `https://doi.org/${cleanDoi}` : '#';
+
+                refsHtml += `
+                    <li class="mb-2">
+                        ${art.autores_apa || 'Investigador, A.'} (${art.anio || '2026'}). ${art.titulo || art.archivo}. <em>${art.revista || 'Journal of Computer Science'}</em>. 
+                        ${cleanDoi ? `<a href="${doiUrl}" target="_blank" rel="noopener noreferrer" class="text-primary text-decoration-underline ms-1"><i class="fa-solid fa-arrow-up-right-from-square me-1"></i> https://doi.org/${cleanDoi}</a>` : ''}
+                    </li>
+                `;
+            });
+            refsHtml += '</ol>';
+
+            const container = document.getElementById('reportePreviewContenido');
+            container.innerHTML = `
+                <div class="academic-doc">
+                    <div class="text-center border-bottom pb-3 mb-4">
+                        <h4 class="fw-bold mb-2 text-warning" style="letter-spacing: 0.5px;">INFORME DEL ESTADO DEL ARTE Y AUDITORÍA DE BRECHAS CIENTÍFICAS</h4>
+                        <h6 class="text-uppercase fw-bold text-muted mb-2">Tema de Investigación: ${tema}</h6>
+                        <div class="small text-muted">
+                            <span>Motor de Inferencia: Llama 3.1 8B Instruct / QLoRA 4-bit (Arquitectura DSRM)</span> | 
+                            <span>Generado: ${fecha}</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-primary mb-2"><i class="fa-solid fa-brain me-2"></i> 1. Diagnóstico Consolidado del Estado del Arte</h6>
+                        <p class="p-3 rounded border" style="background-color: var(--alert-bg); line-height: 1.6;">
+                            ${diag}
+                        </p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-primary mb-2"><i class="fa-solid fa-table-list me-2"></i> 2. Matriz Comparativa de Brechas de Investigación</h6>
+                        ${tablaResumenHtml}
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-primary mb-2"><i class="fa-solid fa-microscope me-2"></i> 3. Auditoría Científica Detallada por Documento (Módulo DSRM)</h6>
+                        ${auditoriaDetalladaHtml}
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-primary mb-2"><i class="fa-solid fa-lightbulb me-2"></i> 4. Oportunidades de Innovación y Recomendaciones Epistemológicas</h6>
+                        <p class="small text-muted" style="line-height: 1.6;">
+                            A partir de las brechas metodológicas y vacíos cognoscitivos identificados en el lote documental analizado, 
+                            se recomienda enfocar la investigación hacia la formulación de hipótesis no resueltas en los artículos clasificados 
+                            como "Resuelve a medias" o "No resuelve la brecha", garantizando la novedad científica del proyecto de graduación.
+                        </p>
+                    </div>
+
+                    <div>
+                        <h6 class="fw-bold text-primary mb-2"><i class="fa-solid fa-book-bookmark me-2"></i> 5. Referencias Bibliográficas (Norma APA 7ma Edición)</h6>
+                        ${refsHtml}
+                    </div>
+                </div>
+            `;
+
+            const modalEl = document.getElementById('reportePreviewModal');
+            const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modal.show();
+        };
+    </script>
+</body>
+</html>

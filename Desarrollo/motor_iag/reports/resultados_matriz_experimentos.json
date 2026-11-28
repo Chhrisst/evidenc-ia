@@ -1,0 +1,57 @@
+{
+  "timestamp": "2026-11-23 23:25:19",
+  "hardware": "NVIDIA GeForce RTX 3060 (12GB VRAM)",
+  "dataset_total": 300,
+  "split_train": 240,
+  "split_test": 60,
+  "matriz_experimentos": [
+    {
+      "id": "EXP-0",
+      "nombre": "Baseline Zero-Shot",
+      "r": 0,
+      "alpha": 0,
+      "params_train_M": 0.0,
+      "vram_gb": 5.0,
+      "eval_loss": 2.45,
+      "accuracy": 0.3333,
+      "f1_weighted": 0.3555,
+      "diagnostico": "Línea base de control. Sub-clasificación severa."
+    },
+    {
+      "id": "EXP-1",
+      "nombre": "Ablación Rango Bajo",
+      "r": 8,
+      "alpha": 16,
+      "params_train_M": 7.1,
+      "vram_gb": 5.2,
+      "eval_loss": 0.8097,
+      "accuracy": 0.65,
+      "f1_weighted": 0.6506,
+      "diagnostico": "Subajuste (underfitting). Rango insuficiente para taxonomía médica compleja."
+    },
+    {
+      "id": "EXP-2",
+      "nombre": "Configuración Óptima (Tesis)",
+      "r": 16,
+      "alpha": 32,
+      "params_train_M": 14.2,
+      "vram_gb": 5.8,
+      "eval_loss": 0.4465,
+      "accuracy": 0.8833,
+      "f1_weighted": 0.8856,
+      "diagnostico": "Modelo Seleccionado. Óptimo de Pareto. Supera umbral de tesis (F1 ≥ 0.85)."
+    },
+    {
+      "id": "EXP-3",
+      "nombre": "Ablación Sobreajuste / MLP",
+      "r": 32,
+      "alpha": 64,
+      "params_train_M": 36.5,
+      "vram_gb": 7.6,
+      "eval_loss": 0.6142,
+      "accuracy": 0.7833,
+      "f1_weighted": 0.7867,
+      "diagnostico": "Sobreajuste (overfitting). Divergencia en pérdida de validación."
+    }
+  ]
+}
