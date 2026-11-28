@@ -4,7 +4,7 @@
 [![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688.svg)](https://fastapi.tiangolo.com/)
 [![LLaMA-3.1](https://img.shields.io/badge/Model-LLaMA--3.1--8B--QLoRA-orange.svg)](https://huggingface.co/meta-llama)
 [![DSRM](https://img.shields.io/badge/Metodologia-DSRM-green.svg)](https://link.springer.com/)
-[![Produccion](https://img.shields.io/badge/Produccion-VPS%20Activo-success.svg)](https://vps-server.n8npe.com)
+[![Produccion](https://img.shields.io/badge/Produccion-Web%20Activa-success.svg)](https://evidenc-ia.niccperu.com/)
 
 > **Investigación Aplicada y Artefacto Tecnológico:**  
 > Extracción estructurada de literatura científica (PDF), recuperación contextualizada aumentada (RAG), clasificación multiclase de brechas mediante Inteligencia Artificial Generativa con adaptadores QLoRA (cuantización NF4 de 4 bits) y construcción automatizada de estados del arte en formato editable (.docx).
@@ -39,8 +39,7 @@ evidenc-ia/
 
 ## 2. Enlaces del Artefacto en Producción y Recursos en la Nube
 
-* **Plataforma Web en Producción:** [https://vps-server.n8npe.com](https://vps-server.n8npe.com)
-* **Documentación Interactiva OpenAPI / Swagger:** [https://vps-server.n8npe.com/docs](https://vps-server.n8npe.com/docs)
+* **Plataforma Web en Producción:** [https://evidenc-ia.niccperu.com/](https://evidenc-ia.niccperu.com/)
 * **Notebook Google Colab (Fine-Tuning QLoRA LLaMA-3.1):** [Notebook en Google Colab](https://colab.research.google.com/drive/1Capstone_QLoRA_Llama3_Research_Gaps)
 * **Repositorio Oficial en GitHub:** [https://github.com/Chhrisst/evidenc-ia](https://github.com/Chhrisst/evidenc-ia)
 
