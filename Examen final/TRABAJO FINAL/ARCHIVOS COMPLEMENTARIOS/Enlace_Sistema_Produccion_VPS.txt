@@ -1,5 +1,0 @@
-SISTEMA INTELIGENTE DE IDENTIFICACIÓN DE BRECHAS DE INVESTIGACIÓN (CAPSTONE PROJECT)
-Despliegue en Producción: Oracle Cloud Infrastructure + Nginx Proxy Manager + Let's Encrypt
-URL de Acceso Web: https://vps-server.n8npe.com
-Documentación OpenAPI/Swagger: https://vps-server.n8npe.com/docs
-Estado del Servicio: OPERATIVO (HTTP 200)

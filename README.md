@@ -11,9 +11,9 @@
 
 ---
 
-## 1. Arquitectura General del Artefacto de Inteligencia Artificial Generativa
+## 1. Arquitectura de la Plataforma Web y Motor de Inteligencia Artificial
 
-El artefacto ha sido diseñado e implementado bajo las 6 fases de la metodología de investigación en ciencias del diseño (**DSRM - Design Science Research Methodology**), estructurando el repositorio de forma modular:
+El artefacto ha sido diseñado e implementado bajo las 6 fases de la metodología de investigación en ciencias del diseño (**DSRM - Design Science Research Methodology**), estructurando el repositorio para su despliegue y ejecución directa:
 
 ```text
 evidenc-ia/
@@ -28,19 +28,10 @@ evidenc-ia/
 │   │   ├── src/training/               # Scripts de entrenamiento y fine-tuning QLoRA
 │   │   ├── src/evaluation/             # Scripts de evaluación y cálculo de métricas
 │   │   └── data/                       # Corpus académico y datasets de entrenamiento
-│   └── scripts/                        # Scripts utilitarios y generadores de diagramas
-│
-├── Documentacion/                      # Investigación y Entregables del Proyecto
-│   ├── Memoria_Tecnica_Completa.docx   # Memoria de grado integral (100 Citas APA 7)
-│   ├── Articulo_Cientifico_Espanol.docx# Manuscrito científico en español (100 Citas IEEE)
-│   ├── Articulo_Cientifico_Ingles.docx # Manuscrito científico en inglés (Template SAGE IDT)
-│   ├── Matriz_Estado_del_Arte.xlsx     # Matriz analítica de 100 artículos Scopus/WoS
-│   ├── Tablas_y_Baselines/             # Comparativas experimentales frente a la literatura
-│   └── Figuras_Alta_Resolucion/        # Diagramas arquitectónicos y curvas a 300 DPI
+│   └── scripts/                        # Scripts utilitarios y herramientas de soporte
 │
 ├── iniciar_modo_local.bat              # Lanzador automático de 1 solo clic
 ├── detener_modo_local.bat              # Detención limpia de servicios locales
-├── subir_a_github.bat                  # Script de sincronización con el repositorio
 └── README.md                           # Documentación técnica del proyecto
 ```
 
@@ -55,7 +46,7 @@ evidenc-ia/
 
 ---
 
-## 3. Puesta en Marcha Local (Desarrollo y Pruebas)
+## 3. Puesta en Marcha Local (Despliegue y Ejecución Inmediata)
 
 ### Requisitos Previos:
 * Python 3.10 o superior instalado.
