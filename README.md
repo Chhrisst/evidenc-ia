@@ -6,16 +6,16 @@
 [![DSRM](https://img.shields.io/badge/Metodologia-DSRM-green.svg)](https://link.springer.com/)
 [![Produccion](https://img.shields.io/badge/Produccion-VPS%20Activo-success.svg)](https://vps-server.n8npe.com)
 
-> **Plataforma EVIDENC-IA:**  
-> Sistema inteligente para la extracción estructurada de literatura académica (PDF), recuperación contextualizada aumentada (RAG), clasificación multiclase de brechas de investigación mediante modelos LLM adaptados con QLoRA (4 bits) y generación automatizada de estados del arte científicos en formato Word (.docx).
+> **Investigación Aplicada y Artefacto Tecnológico:**  
+> Extracción estructurada de literatura científica (PDF), recuperación contextualizada aumentada (RAG), clasificación multiclase de brechas mediante Inteligencia Artificial Generativa con adaptadores QLoRA (cuantización NF4 de 4 bits) y construcción automatizada de estados del arte en formato editable (.docx).
 
 ---
 
-## 1. Arquitectura General del Producto
+## 1. Arquitectura General del Artefacto de Inteligencia Artificial Generativa
 
-El sistema está desarrollado bajo el marco metodológico **DSRM (Design Science Research Methodology)** en 6 fases, estructurando el repositorio de forma modular:
+El artefacto ha sido diseñado e implementado bajo las 6 fases de la metodología de investigación en ciencias del diseño (**DSRM - Design Science Research Methodology**), estructurando el repositorio de forma modular:
 
-`	ext
+```text
 evidenc-ia/
 ├── Desarrollo/
 │   ├── webapp/                         # Plataforma Web y API REST (FastAPI)
@@ -23,30 +23,30 @@ evidenc-ia/
 │   │   ├── data/                       # Base de datos persistente (app_data.db)
 │   │   ├── Dockerfile                  # Contenedor de producción
 │   │   └── docker-compose.yml          # Orquestación con Docker
-│   ├── motor_iag/                      # Motor de Inteligencia Artificial (NLP)
-│   │   ├── src/core/auditor.py         # Pipeline RAG y clasificación de brechas
-│   │   ├── src/training/               # Scripts de entrenamiento QLoRA
-│   │   ├── src/evaluation/             # Scripts de evaluación experimental
-│   │   └── data/                       # Corpus y datasets de entrenamiento
+│   ├── motor_iag/                      # Motor de Inteligencia Artificial Generativa (NLP)
+│   │   ├── src/core/auditor.py         # Pipeline RAG y clasificación taxonómica de brechas
+│   │   ├── src/training/               # Scripts de entrenamiento y fine-tuning QLoRA
+│   │   ├── src/evaluation/             # Scripts de evaluación y cálculo de métricas
+│   │   └── data/                       # Corpus académico y datasets de entrenamiento
 │   └── scripts/                        # Scripts utilitarios y generadores de diagramas
 │
-├── Documentacion/                      # Investigación y Entregables del Producto
-│   ├── Memoria_Tecnica_Completa.docx   # Informe técnico integral (100 Citas APA 7)
+├── Documentacion/                      # Investigación y Entregables del Proyecto
+│   ├── Memoria_Tecnica_Completa.docx   # Memoria de grado integral (100 Citas APA 7)
 │   ├── Articulo_Cientifico_Espanol.docx# Manuscrito científico en español (100 Citas IEEE)
 │   ├── Articulo_Cientifico_Ingles.docx # Manuscrito científico en inglés (Template SAGE IDT)
-│   ├── Matriz_Estado_del_Arte.xlsx     # Matriz de 100 artículos Scopus/WoS clasificados
-│   ├── Tablas_y_Baselines/             # Comparativas frente a modelos de la literatura
-│   └── Figuras_Alta_Resolucion/        # Arquitectura DSRM y curvas a 300 DPI
+│   ├── Matriz_Estado_del_Arte.xlsx     # Matriz analítica de 100 artículos Scopus/WoS
+│   ├── Tablas_y_Baselines/             # Comparativas experimentales frente a la literatura
+│   └── Figuras_Alta_Resolucion/        # Diagramas arquitectónicos y curvas a 300 DPI
 │
 ├── iniciar_modo_local.bat              # Lanzador automático de 1 solo clic
 ├── detener_modo_local.bat              # Detención limpia de servicios locales
 ├── subir_a_github.bat                  # Script de sincronización con el repositorio
-└── README.md                           # Documentación técnica del producto
-`
+└── README.md                           # Documentación técnica del proyecto
+```
 
 ---
 
-## 2. Enlaces del Sistema en Producción y Recursos en la Nube
+## 2. Enlaces del Artefacto en Producción y Recursos en la Nube
 
 * **Plataforma Web en Producción:** [https://vps-server.n8npe.com](https://vps-server.n8npe.com)
 * **Documentación Interactiva OpenAPI / Swagger:** [https://vps-server.n8npe.com/docs](https://vps-server.n8npe.com/docs)
@@ -60,29 +60,30 @@ evidenc-ia/
 ### Requisitos Previos:
 * Python 3.10 o superior instalado.
 * Git instalado en el sistema.
-* Docker Desktop (opcional, para ejecución con contenedores).
+* Docker Desktop (opcional, para despliegue en contenedores).
 
 ### Inicio Rápido:
 1. Clonar el repositorio:
-`ash
+
+```bash
 git clone https://github.com/Chhrisst/evidenc-ia.git
 cd evidenc-ia
-`
+```
 
 2. Ejecutar el inicializador automático:
-   * En Windows: Hacer doble clic sobre iniciar_modo_local.bat.
-   * El sistema detecta automáticamente si Docker está activo para levantar los contenedores. Si no lo está, inicia el entorno nativo con Uvicorn en [http://localhost:8000](http://localhost:8000).
+   * En Windows: Hacer doble clic sobre `iniciar_modo_local.bat`.
+   * El script detecta automáticamente si Docker está activo para levantar los contenedores. Si no lo está, inicia el entorno nativo con Uvicorn en [http://localhost:8000](http://localhost:8000).
 
 3. Detener la ejecución:
-   * Hacer doble clic sobre detener_modo_local.bat.
+   * Hacer doble clic sobre `detener_modo_local.bat`.
 
 ---
 
-## 4. Evaluación Experimental y Validación del Modelo
+## 4. Evaluación Experimental y Validación Metodológica
 
-El motor de clasificación de brechas de investigación (basado en **LLaMA-3.1 8B + QLoRA**) fue entrenado sobre un dataset curado de literatura indexada en Scopus/WoS y evaluado contra un conjunto de prueba independiente de 60 artículos científicos:
+El motor de clasificación de brechas de investigación basado en **Inteligencia Artificial Generativa (LLaMA-3.1 8B + QLoRA)** fue entrenado sobre un dataset curado de literatura indexada en Scopus/WoS y evaluado contra un conjunto de prueba independiente de 60 artículos científicos:
 
-### Rendimiento del Modelo:
+### Rendimiento del Artefacto:
 * **Exactitud Global (Accuracy):** 85.00% (51 de 60 clasificaciones correctas).
 * **F1-Score Macro:** 0.8545 (supera el umbral metodológico de F1 >= 0.85).
 * **F1-Score Ponderado:** 0.8516
@@ -100,9 +101,9 @@ El motor de clasificación de brechas de investigación (basado en **LLaMA-3.1 8
 | SciBERT (Baseline Literatura) | 0.742 | 0.781 | 0.761 | ~3.2 GB |
 | LLaMA-3.1 8B Base (Zero-Shot) | 0.680 | 0.650 | 0.664 | 16.0 GB |
 | LLaMA-3.1 8B + Chain-of-Thought (Few-Shot) | 0.789 | 0.810 | 0.799 | 16.0 GB |
-| **EVIDENC-IA (LLaMA-3.1 + QLoRA r=16, a=32)** | **0.847** | **0.867** | **0.855** | **5.8 GB** |
+| **Inteligencia Artificial Generativa (LLaMA-3.1 + QLoRA r=16, a=32)** | **0.847** | **0.867** | **0.855** | **5.8 GB** |
 
 ---
 
 ## 5. Licencia y Uso Académico
-Proyecto desarrollado con fines de investigación científica y transferencia tecnológica en ingeniería de software y procesamiento de lenguaje natural.
+Proyecto desarrollado con fines de investigación científica y transferencia tecnológica en ingeniería de software y procesamiento de lenguaje natural bajo la Metodología DSRM.
