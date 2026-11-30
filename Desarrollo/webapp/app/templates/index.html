@@ -1438,18 +1438,18 @@
                 tablaResumenHtml += `
                     <tr>
                         <td class="text-center fw-bold">${idx + 1}</td>
-                        <td><strong>${art.titulo ? art.titulo.substring(0, 55) + '...' : art.archivo}</strong><br><small class="text-muted">(${art.anio || '2026'})</small></td>
+                        <td><strong>${art.titulo || art.archivo}</strong><br><small class="text-muted">(${art.anio || '2026'})</small></td>
                         <td>
                             ${cleanDoi ? `
                                 <a href="${doiUrl}" target="_blank" rel="noopener noreferrer" class="badge bg-primary text-white text-decoration-none shadow-sm d-inline-flex align-items-center mb-1">
                                     <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> ${cleanDoi}
                                 </a>
                             ` : '<small class="text-muted">Sin DOI</small>'}
-                            <br><span class="badge bg-secondary" style="font-size:0.68rem;">${art.revista || 'Scopus Q1'}</span>
+                            <br><span class="badge bg-secondary text-wrap text-start" style="font-size:0.68rem;">${art.revista || 'Scopus Q1'}</span>
                         </td>
                         <td class="text-center"><span class="badge" style="${badgeStyle} font-size:0.75rem;">${art.clasificacion || 'Analizado'}</span></td>
                         <td><small>${art.tipo_brecha || 'Brecha metodológica'}</small></td>
-                        <td><small>${art.brecha_identificada ? art.brecha_identificada.substring(0, 115) + '...' : 'N/A'}</small></td>
+                        <td><small>${art.brecha_identificada || 'N/A'}</small></td>
                     </tr>
                 `;
             });
@@ -1512,6 +1512,31 @@
             });
             refsHtml += '</ol>';
 
+            // Síntesis narrativa cruzada (usa la del backend o la construye dinámicamente para registros históricos)
+            let sintesisTexto = data.sintesis_narrativa || '';
+            if (!sintesisTexto && articulos.length > 0) {
+                const autorCorto = (a) => {
+                    const raw = String(a.autores_apa || '').trim();
+                    let p = raw.split(',')[0].split(';')[0].trim();
+                    if (!p || p.toLowerCase().startsWith('autores consignados')) p = String(a.titulo || 'Estudio').slice(0, 35).trim();
+                    return `${p} (${a.anio || '2025'})`;
+                };
+                const res = articulos.filter(a => a.clasificacion === 'Resuelve la brecha');
+                const par = articulos.filter(a => a.clasificacion === 'Resuelve a medias');
+                const noRes = articulos.filter(a => a.clasificacion === 'No resuelve la brecha');
+                const bloques = [
+                    `El análisis comparado de los ${articulos.length} artículos científicos evaluados en torno a '${tema}' evidencia un panorama heterogéneo respecto al grado de madurez empírica y resolución metodológica alcanzado por la literatura reciente.`
+                ];
+                if (res.length) bloques.push(`Por un lado, los aportes de ${res.map(autorCorto).join(', ')} demuestran avances consolidados frente a la problemática central, aunque reportan restricciones de generalización y escalabilidad.`);
+                if (par.length) {
+                    const tipos = [...new Set(par.map(a => String(a.tipo_brecha || 'brecha metodológica').toLowerCase()))];
+                    bloques.push(`En un nivel intermedio, las investigaciones de ${par.map(autorCorto).join(', ')} abordan el fenómeno de forma parcial, convergiendo en vacíos de tipo ${tipos.join(', ')}.`);
+                }
+                if (noRes.length) bloques.push(`En contraste, los trabajos de ${noRes.map(autorCorto).join(', ')} no logran resolver la brecha central planteada, exponiendo limitaciones estructurales no cubiertas por los enfoques actuales.`);
+                bloques.push(`En síntesis, la articulación crítica de las ${articulos.length} fuentes analizadas confirma un vacío epistemológico verificable, justificando una propuesta orientada a superar las limitaciones metodológicas convergentes.`);
+                sintesisTexto = bloques.join('\n\n');
+            }
+
             container.innerHTML = `
                 <div class="academic-doc">
                     <div class="text-center border-bottom pb-3 mb-4" style="border-color: var(--border-color) !important;">
@@ -1528,9 +1553,9 @@
                         <p class="preview-diag-box mb-3">
                             ${diag}
                         </p>
-                        ${data.sintesis_narrativa ? `
+                        ${sintesisTexto ? `
                             <div class="text-theme-main small" style="text-align: justify; line-height: 1.65;">
-                                ${data.sintesis_narrativa.split('\n\n').map(p => `<p class="mb-2">${p}</p>`).join('')}
+                                ${sintesisTexto.split('\n\n').map(p => `<p class="mb-2">${p}</p>`).join('')}
                             </div>
                         ` : ''}
                     </div>

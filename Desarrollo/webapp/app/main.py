@@ -623,6 +623,10 @@ async def procesar_documentos(
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     
     hdr_cells = table.rows[0].cells
+    # Repetir fila de encabezado si la tabla pasa a otra página
+    table.rows[0]._tr.get_or_add_trPr().append(
+        parse_xml('<w:tblHeader xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"/>')
+    )
     for i, title in enumerate(table_headers):
         hdr_cells[i].text = title
         p = hdr_cells[i].paragraphs[0]
@@ -634,14 +638,18 @@ async def procesar_documentos(
         hdr_cells[i]._tc.get_or_add_tcPr().append(shading)
         
     for idx, art in enumerate(resultados, 1):
-        row_cells = table.add_row().cells
+        row = table.add_row()
+        # Evitar que una fila se parta por la mitad entre dos páginas
+        row._tr.get_or_add_trPr().append(
+            parse_xml('<w:cantSplit xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"/>')
+        )
+        row_cells = row.cells
         row_cells[0].text = str(idx)
-        t_short = art["titulo"][:55] + "..." if len(art["titulo"]) > 55 else art["titulo"]
-        row_cells[1].text = f"{t_short} ({art.get('anio', '2026')})"
-        row_cells[2].text = f"{art['doi']}\n({art['revista'][:28]})"
+        row_cells[1].text = f"{art['titulo']} ({art.get('anio', '2026')})"
+        row_cells[2].text = f"{art['doi']}\n({art['revista']})"
         row_cells[3].text = art["clasificacion"]
         row_cells[4].text = art.get("tipo_brecha", "Brecha metodológica")
-        row_cells[5].text = art["brecha_identificada"][:115] + "..." if len(art["brecha_identificada"]) > 115 else art["brecha_identificada"]
+        row_cells[5].text = art["brecha_identificada"]
         
         for c in row_cells:
             c.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
