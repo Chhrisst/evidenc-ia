@@ -959,6 +959,7 @@
                     return;
                 }
 
+                window.historialItems = data;
                 listContainer.classList.remove('d-none');
                 data.forEach((item, index) => {
                     const card = document.createElement('div');
@@ -972,9 +973,9 @@
                             <div class="mt-2 pt-2 border-top" style="border-color: var(--border-color) !important;">
                                 <small class="text-muted fw-bold d-block mb-1">Archivos PDF analizados (${item.archivos.length}):</small>
                                 <div class="d-flex flex-wrap gap-2">
-                                    ${item.archivos.map(arch => `
+                                    ${item.archivos.map((arch, aIdx) => `
                                         <div class="btn-group btn-group-sm">
-                                            <button type="button" class="btn btn-theme-outline py-1 px-2" style="font-size: 0.8rem;" onclick="abrirVistaPreviaPDF('${arch.url}', '${encodeURIComponent(arch.nombre)}')" title="Previsualizar PDF en ventana">
+                                            <button type="button" class="btn btn-theme-outline py-1 px-2" style="font-size: 0.8rem;" onclick="abrirPdfDesdeHistorial(${index}, ${aIdx})" title="Previsualizar PDF en ventana">
                                                 <i class="fa-solid fa-file-pdf text-danger me-1"></i> ${arch.nombre}
                                                 <i class="fa-solid fa-eye ms-1"></i>
                                             </button>
@@ -987,8 +988,6 @@
                             </div>
                         `;
                     }
-
-                    const jsonItemStr = encodeURIComponent(JSON.stringify(item));
 
                     card.innerHTML = `
                         <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
@@ -1006,12 +1005,12 @@
 
                         <div class="d-flex justify-content-end flex-wrap gap-2 mt-3 pt-2 border-top" style="border-color: var(--border-color) !important;">
                             ${(item.doc_id || (item.articulos && item.articulos.length > 0)) ? `
-                                <button type="button" class="btn btn-sm btn-theme-outline" onclick="previsualizarDesdeHistorial('${jsonItemStr}')">
+                                <button type="button" class="btn btn-sm btn-theme-outline" onclick="previsualizarDesdeHistorial(${index})">
                                     <i class="fa-solid fa-file-invoice me-1"></i> Previsualizar Reporte
                                 </button>
                             ` : ''}
                             ${item.articulos && item.articulos.length > 0 ? `
-                                <button type="button" class="btn btn-sm btn-theme-outline" onclick="cargarEnPantalla('${jsonItemStr}')">
+                                <button type="button" class="btn btn-sm btn-theme-outline" onclick="cargarEnPantalla(${index})">
                                     <i class="fa-solid fa-table me-1"></i> Ver en Pantalla
                                 </button>
                             ` : ''}
@@ -1030,17 +1029,35 @@
             }
         }
 
-        window.previsualizarDesdeHistorial = function(encodedItem) {
-            const item = JSON.parse(decodeURIComponent(encodedItem));
+        window.historialItems = [];
+
+        window.abrirPdfDesdeHistorial = function(itemIndex, archIndex) {
+            const item = window.historialItems[itemIndex];
+            if (!item || !item.archivos || !item.archivos[archIndex]) return;
+            const arch = item.archivos[archIndex];
+            abrirVistaPreviaPDF(arch.url, encodeURIComponent(arch.nombre || 'Documento.pdf'));
+        };
+
+        window.previsualizarDesdeHistorial = function(itemIndex) {
+            const item = window.historialItems[itemIndex];
+            if (!item) return;
             window.ultimoAnalisis = item;
             const modalEl = document.getElementById('historialModal');
             const modal = bootstrap.Modal.getInstance(modalEl);
-            if (modal) modal.hide();
-            abrirVistaPreviaReporte();
+            if (modal) {
+                modalEl.addEventListener('hidden.bs.modal', function onHidden() {
+                    modalEl.removeEventListener('hidden.bs.modal', onHidden);
+                    abrirVistaPreviaReporte();
+                });
+                modal.hide();
+            } else {
+                abrirVistaPreviaReporte();
+            }
         };
 
-        window.cargarEnPantalla = function(encodedItem) {
-            const item = JSON.parse(decodeURIComponent(encodedItem));
+        window.cargarEnPantalla = function(itemIndex) {
+            const item = window.historialItems[itemIndex];
+            if (!item) return;
             window.ultimoAnalisis = item;
             const modalEl = document.getElementById('historialModal');
             const modal = bootstrap.Modal.getInstance(modalEl);
