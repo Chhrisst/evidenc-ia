@@ -14,34 +14,49 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
+            --font-default: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
             --bg-body: #f4f6f9;
             --card-bg: #ffffff;
             --card-header-bg: #ffffff;
-            --card-header-border: #f8f9fa;
-            --card-header-text: #000000;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --border-color: #ced4da;
+            --card-header-border: #e2e8f0;
+            --card-header-text: #0f172a;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border-color: #cbd5e1;
             --input-bg: #ffffff;
-            --input-text: #1e293b;
+            --input-text: #0f172a;
+            --input-disabled-bg: #e2e8f0;
             --upload-bg: #ffffff;
             --upload-border: #94a3b8;
             --upload-hover-bg: #fffdf5;
-            --file-list-bg: #ffffff;
+            --file-list-bg: #f8fafc;
             --file-item-bg: #f8fafc;
-            --file-item-border: #edf2f7;
+            --file-item-border: #e2e8f0;
             --modal-bg: #ffffff;
-            --modal-header-bg: #000000;
-            --modal-text: #1e293b;
-            --table-head-bg: #f8fafc;
-            --table-head-text: #334155;
+            --modal-header-bg: #0f172a;
+            --modal-footer-bg: #f8fafc;
+            --modal-text: #0f172a;
+            --table-head-bg: #f1f5f9;
+            --table-head-text: #0f172a;
             --table-row-bg: #ffffff;
-            --table-row-text: #1e293b;
+            --table-row-text: #0f172a;
             --table-border: #e2e8f0;
-            --alert-bg: #1e293b;
-            --alert-text: #ffffff;
+            --alert-bg: #0f172a;
+            --alert-text: #f8fafc;
+            --alert-border: #fdb913;
             --history-card-bg: #ffffff;
-            --history-card-border: #e2e8f0;
+            --history-card-border: #cbd5e1;
+            --surface-subtle: #f1f5f9;
+            --diag-bg: #eff6ff;
+            --diag-border: #93c5fd;
+            --diag-title: #1d4ed8;
+            --diag-text: #0f172a;
+            --accent-text: #b45309;
+            --link-color: #1d4ed8;
+            --btn-outline-theme-text: #0f172a;
+            --btn-outline-theme-border: #64748b;
+            --btn-outline-theme-hover-bg: #0f172a;
+            --btn-outline-theme-hover-text: #ffffff;
         }
 
         [data-theme="dark"] {
@@ -51,18 +66,20 @@
             --card-header-border: #30363d;
             --card-header-text: #f0f6fc;
             --text-main: #f0f6fc;
-            --text-muted: #8b949e;
+            --text-muted: #9ca3af;
             --border-color: #30363d;
             --input-bg: #0d1117;
             --input-text: #f0f6fc;
+            --input-disabled-bg: #21262d;
             --upload-bg: #161b22;
             --upload-border: #484f58;
             --upload-hover-bg: #1f242c;
             --file-list-bg: #0d1117;
-            --file-item-bg: #161b22;
+            --file-item-bg: #1c2128;
             --file-item-border: #30363d;
             --modal-bg: #161b22;
             --modal-header-bg: #0d1117;
+            --modal-footer-bg: #0d1117;
             --modal-text: #f0f6fc;
             --table-head-bg: #21262d;
             --table-head-text: #f0f6fc;
@@ -71,56 +88,125 @@
             --table-border: #30363d;
             --alert-bg: #161b22;
             --alert-text: #f0f6fc;
-            --history-card-bg: #161b22;
+            --alert-border: #fdb913;
+            --history-card-bg: #1c2128;
             --history-card-border: #30363d;
+            --surface-subtle: #1c2128;
+            --diag-bg: #132238;
+            --diag-border: #1d4ed8;
+            --diag-title: #60a5fa;
+            --diag-text: #e2e8f0;
+            --accent-text: #fdb913;
+            --link-color: #60a5fa;
+            --btn-outline-theme-text: #f0f6fc;
+            --btn-outline-theme-border: #8b949e;
+            --btn-outline-theme-hover-bg: #f0f6fc;
+            --btn-outline-theme-hover-text: #0d1117;
         }
 
-        body { 
-            background-color: var(--bg-body); 
-            font-family: 'Inter', sans-serif; 
-            color: var(--text-main); 
+        html, body, input, button, select, textarea, table, th, td, label,
+        .academic-doc, .academic-doc h1, .academic-doc h2, .academic-doc h3,
+        .academic-doc h4, .academic-doc h5, .academic-doc h6, .academic-doc p,
+        .academic-doc td, .academic-doc th, .academic-doc li, .academic-doc div {
+            font-family: var(--font-default);
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
             transition: background-color 0.25s ease, color 0.25s ease;
         }
+
+        .text-muted, .text-secondary {
+            color: var(--text-muted) !important;
+        }
+        .text-accent {
+            color: var(--accent-text) !important;
+        }
+        .text-theme-main {
+            color: var(--text-main) !important;
+        }
+        .text-theme-link {
+            color: var(--link-color) !important;
+        }
+
+        .btn-theme-outline {
+            color: var(--btn-outline-theme-text);
+            border: 1px solid var(--btn-outline-theme-border);
+            background-color: transparent;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .btn-theme-outline:hover {
+            background-color: var(--btn-outline-theme-hover-bg);
+            color: var(--btn-outline-theme-hover-text);
+            border-color: var(--btn-outline-theme-hover-bg);
+        }
+
+        .diag-box {
+            background-color: var(--diag-bg);
+            border: 1px solid var(--diag-border);
+            border-left: 4px solid var(--diag-title);
+            color: var(--diag-text);
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+        .diag-box-title {
+            color: var(--diag-title);
+            font-weight: 700;
+        }
+
         .navbar-custom { background-color: #000000; border-bottom: 4px solid #fdb913; }
         .navbar-brand { color: #fdb913 !important; font-weight: 700; letter-spacing: 0.5px; }
-        .card { 
-            background-color: var(--card-bg); 
-            border: 1px solid var(--border-color); 
-            border-radius: 15px; 
-            box-shadow: 0 10px 30px rgba(0,0,0,0.15); 
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
             color: var(--text-main);
         }
-        .card-header-custom { 
-            background-color: var(--card-header-bg); 
-            border-bottom: 2px solid var(--card-header-border); 
-            padding: 18px 24px; 
-            border-radius: 15px 15px 0 0; 
-            font-weight: 600; 
-            color: var(--card-header-text); 
-            font-size: 1.1rem; 
+        .card-header-custom {
+            background-color: var(--card-header-bg);
+            border-bottom: 2px solid var(--card-header-border);
+            padding: 18px 24px;
+            border-radius: 15px 15px 0 0;
+            font-weight: 600;
+            color: var(--card-header-text);
+            font-size: 1.05rem;
         }
         .form-label { font-weight: 600; color: var(--text-main); }
-        .form-control { 
-            background-color: var(--input-bg); 
-            color: var(--input-text); 
-            border-radius: 8px; 
-            padding: 12px; 
-            border: 1px solid var(--border-color); 
+        .form-control {
+            background-color: var(--input-bg);
+            color: var(--input-text);
+            border-radius: 8px;
+            padding: 12px;
+            border: 1px solid var(--border-color);
         }
-        .form-control:focus { 
-            background-color: var(--input-bg); 
-            color: var(--input-text); 
-            border-color: #fdb913; 
-            box-shadow: 0 0 0 0.2rem rgba(253, 185, 19, 0.25); 
+        .form-control::placeholder,
+        .form-control::-webkit-input-placeholder,
+        .form-control::-moz-placeholder {
+            color: var(--text-muted) !important;
+            opacity: 0.95 !important;
+        }
+        .form-control:disabled, .form-control[readonly] {
+            background-color: var(--input-disabled-bg);
+            color: var(--text-muted);
+            opacity: 1;
+        }
+        .form-control:focus {
+            background-color: var(--input-bg);
+            color: var(--input-text);
+            border-color: #fdb913;
+            box-shadow: 0 0 0 0.2rem rgba(253, 185, 19, 0.25);
         }
         .btn-gold { background-color: #fdb913; color: #000; font-weight: 700; border: none; border-radius: 8px; transition: all 0.25s; }
-        .btn-gold:hover { background-color: #e5a710; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(253, 185, 19, 0.35); }
+        .btn-gold:hover { background-color: #e5a710; color: #000; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(253, 185, 19, 0.35); }
         .btn-download { background-color: #000; color: #fdb913; font-weight: 600; border-radius: 8px; padding: 12px 25px; border: 1px solid #fdb913; }
-        .btn-download:hover { background-color: #333; color: #fff; }
-        .badge-free { background-color: #6c757d; }
+        .btn-download:hover { background-color: #222; color: #fff; }
+        .badge-free { background-color: #64748b; color: #fff; }
         .badge-premium { background-color: #fdb913; color: #000; font-weight: 700; }
         .badge-admin { background-color: #dc3545; color: #fff; font-weight: 700; }
-        
+
         /* Upload Area y Drag & Drop */
         .upload-area {
             border: 2px dashed var(--upload-border);
@@ -141,10 +227,10 @@
         .upload-icon { font-size: 38px; color: var(--upload-border); margin-bottom: 8px; }
         .upload-area:hover .upload-icon, .upload-area.drag-over .upload-icon { color: #fdb913; }
         .upload-area * { pointer-events: none; }
-        
+
         /* Lista de Archivos */
         .file-list-box {
-            max-height: 180px;
+            max-height: 200px;
             overflow-y: auto;
             border: 1px solid var(--border-color);
             border-radius: 10px;
@@ -162,14 +248,16 @@
             border: 1px solid var(--file-item-border);
             font-size: 0.88rem;
             color: var(--text-main);
+            gap: 8px;
         }
         .file-item:last-child { margin-bottom: 0; }
         .file-name {
-            max-width: 250px;
+            max-width: 210px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            font-weight: 500;
+            font-weight: 600;
+            color: var(--text-main);
         }
         .file-size { color: var(--text-muted); font-size: 0.78rem; }
         .btn-remove-file {
@@ -189,6 +277,10 @@
             color: var(--modal-text);
             border: 1px solid var(--border-color);
         }
+        .modal-footer-themed {
+            background-color: var(--modal-footer-bg);
+            border-top: 1px solid var(--border-color);
+        }
 
         .table {
             color: var(--table-row-text);
@@ -207,18 +299,29 @@
         .policy-alert {
             background-color: var(--alert-bg);
             color: var(--alert-text);
+            border: 1px solid var(--border-color);
             border-left: 4px solid var(--alert-border) !important;
         }
 
-        /* Estilos de Vista Previa Académica del Reporte */
+        /* Estilos de Vista Previa Académica del Reporte (Fuente Unificada + Alto Contraste) */
         .academic-doc {
-            font-family: 'Times New Roman', Times, serif;
             color: var(--text-main);
-            line-height: 1.6;
+            line-height: 1.65;
+            font-size: 0.94rem;
         }
-        .academic-doc h1, .academic-doc h2, .academic-doc h3, .academic-doc h4 {
-            font-family: 'Times New Roman', Times, serif;
-            font-weight: bold;
+        .academic-doc h4, .academic-doc h5, .academic-doc h6,
+        .preview-section-title, .preview-subsection-title {
+            font-weight: 700;
+            color: var(--link-color);
+        }
+        .preview-diag-box {
+            background-color: var(--surface-subtle);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--alert-border);
+            border-radius: 8px;
+            padding: 14px 16px;
+            line-height: 1.6;
         }
         .academic-table {
             width: 100%;
@@ -229,7 +332,7 @@
         .academic-table th {
             background-color: #0F3C6E !important;
             color: #ffffff !important;
-            padding: 8px 10px;
+            padding: 9px 10px;
             text-align: center;
             border: 1px solid #30363d;
         }
@@ -482,9 +585,9 @@
                         
                         <h6 class="fw-bold mb-3"><i class="fa-solid fa-microscope text-primary me-2"></i> Auditoría Científica y Extracción de Brechas (Llama 3.1)</h6>
                         
-                        <div id="diagnosticoDiv" class="alert alert-primary border-0 shadow-sm text-start mb-3 d-none">
-                            <h6 class="fw-bold mb-1 text-primary"><i class="fa-solid fa-brain me-2"></i> Diagnóstico del Estado del Arte:</h6>
-                            <p id="diagnosticoTexto" class="mb-2 small text-dark"></p>
+                        <div id="diagnosticoDiv" class="diag-box shadow-sm text-start mb-3 d-none">
+                            <h6 class="diag-box-title mb-1"><i class="fa-solid fa-brain me-2"></i> Diagnóstico del Estado del Arte:</h6>
+                            <p id="diagnosticoTexto" class="mb-2 small" style="color: var(--diag-text);"></p>
                             <div id="taxonomiaBadges" class="d-flex flex-wrap gap-2"></div>
                         </div>
 
@@ -492,14 +595,14 @@
                         <div class="card p-3 mb-3 border-warning border-opacity-75 shadow-sm" style="background-color: var(--file-item-bg);">
                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                                 <div>
-                                    <h6 class="fw-bold mb-0 text-warning"><i class="fa-solid fa-file-invoice me-2"></i> Reporte del Estado del Arte y Brechas</h6>
+                                    <h6 class="fw-bold mb-0 text-accent"><i class="fa-solid fa-file-invoice me-2"></i> Reporte del Estado del Arte y Brechas</h6>
                                     <small class="text-muted">Documento estructurado con Llama 3.1 según la metodología DSRM</small>
                                 </div>
                                 <div class="d-flex gap-2">
-                                    <button type="button" class="btn btn-warning btn-sm fw-bold shadow-sm" onclick="abrirVistaPreviaReporte()">
+                                    <button type="button" class="btn btn-warning btn-sm fw-bold text-dark shadow-sm" onclick="abrirVistaPreviaReporte()">
                                         <i class="fa-solid fa-eye me-1"></i> Vista Previa del Reporte General
                                     </button>
-                                    <a id="btnDescargarTop" href="#" class="btn btn-outline-warning btn-sm fw-bold shadow-sm">
+                                    <a id="btnDescargarTop" href="#" class="btn btn-theme-outline btn-sm shadow-sm">
                                         <i class="fa-solid fa-file-word me-1"></i> Descargar (.docx)
                                     </a>
                                 </div>
@@ -508,7 +611,7 @@
 
                         <div class="table-responsive mb-4 flex-grow-1">
                             <table class="table table-hover table-bordered align-middle">
-                                <thead class="table-light">
+                                <thead>
                                     <tr>
                                         <th style="width: 48%;">Artículo & Brecha Identificada</th>
                                         <th style="width: 32%;">Revista & DOI (Acceso 1-Clic)</th>
@@ -521,7 +624,7 @@
 
                         <div class="row g-2 mt-3">
                             <div class="col-sm-6">
-                                <button type="button" class="btn btn-outline-warning w-100 py-2 fw-bold shadow-sm" onclick="abrirVistaPreviaReporte()">
+                                <button type="button" class="btn btn-theme-outline w-100 py-2 shadow-sm" onclick="abrirVistaPreviaReporte()">
                                     <i class="fa-solid fa-file-lines me-2"></i> Vista Previa del Reporte
                                 </button>
                             </div>
@@ -793,16 +896,21 @@
                 const item = document.createElement('div');
                 item.className = 'file-item';
                 item.innerHTML = `
-                    <div class="d-flex align-items-center">
-                        <i class="fa-solid fa-file-pdf text-danger me-2 fs-5"></i>
-                        <div>
+                    <div class="d-flex align-items-center min-w-0">
+                        <i class="fa-solid fa-file-pdf text-danger me-2 fs-5 flex-shrink-0"></i>
+                        <div class="min-w-0">
                             <div class="file-name" title="${file.name}">${file.name}</div>
                             <span class="file-size">${formatFileSize(file.size)}</span>
                         </div>
                     </div>
-                    <button type="button" class="btn-remove-file" title="Quitar archivo" onclick="removeFileAt(${idx})">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
+                    <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                        <button type="button" class="btn btn-sm btn-theme-outline py-1 px-2" style="font-size: 0.76rem;" title="Previsualizar PDF" onclick="previsualizarArchivoLocal(${idx})">
+                            <i class="fa-solid fa-eye me-1"></i> Ver
+                        </button>
+                        <button type="button" class="btn-remove-file" title="Quitar archivo" onclick="removeFileAt(${idx})">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
                 `;
                 fileListItems.appendChild(item);
             });
@@ -860,13 +968,13 @@
                                 <div class="d-flex flex-wrap gap-2">
                                     ${item.archivos.map(arch => `
                                         <div class="btn-group btn-group-sm">
-                                            <a href="${arch.url}" download class="btn btn-outline-secondary py-1 px-2" style="font-size: 0.8rem;">
+                                            <button type="button" class="btn btn-theme-outline py-1 px-2" style="font-size: 0.8rem;" onclick="abrirVistaPreviaPDF('${arch.url}', '${encodeURIComponent(arch.nombre)}')" title="Previsualizar PDF en ventana">
                                                 <i class="fa-solid fa-file-pdf text-danger me-1"></i> ${arch.nombre}
-                                                <i class="fa-solid fa-download ms-1 text-primary"></i>
-                                            </a>
-                                            <button type="button" class="btn btn-outline-info py-1 px-2" style="font-size: 0.8rem;" onclick="abrirVistaPreviaPDF('${arch.url}', '${encodeURIComponent(arch.nombre)}')">
-                                                <i class="fa-solid fa-eye"></i>
+                                                <i class="fa-solid fa-eye ms-1"></i>
                                             </button>
+                                            <a href="${arch.url}" download class="btn btn-outline-secondary py-1 px-2" style="font-size: 0.8rem;" title="Descargar PDF">
+                                                <i class="fa-solid fa-download"></i>
+                                            </a>
                                         </div>
                                     `).join('')}
                                 </div>
@@ -883,7 +991,7 @@
                                 <small class="text-muted"><i class="fa-regular fa-calendar me-1"></i> ${item.fecha}</small>
                             </div>
                             <div class="d-flex align-items-center gap-2">
-                                <span class="badge bg-dark text-light border" style="border-color: var(--border-color) !important;"><i class="fa-solid fa-file-lines me-1 text-primary"></i> ${item.cant_archivos} PDFs</span>
+                                <span class="badge bg-dark text-light border" style="border-color: var(--border-color) !important;"><i class="fa-solid fa-file-lines me-1 text-info"></i> ${item.cant_archivos} PDFs</span>
                                 <span class="badge bg-dark text-warning border" style="border-color: var(--border-color) !important;"><i class="fa-solid fa-coins me-1"></i> ${item.tokens_consumidos.toLocaleString()} tokens</span>
                             </div>
                         </div>
@@ -891,11 +999,13 @@
                         ${archivosHtml}
 
                         <div class="d-flex justify-content-end flex-wrap gap-2 mt-3 pt-2 border-top" style="border-color: var(--border-color) !important;">
-                            ${item.articulos && item.articulos.length > 0 ? `
-                                <button type="button" class="btn btn-sm btn-outline-warning" onclick="previsualizarDesdeHistorial('${jsonItemStr}')">
+                            ${(item.doc_id || (item.articulos && item.articulos.length > 0)) ? `
+                                <button type="button" class="btn btn-sm btn-theme-outline" onclick="previsualizarDesdeHistorial('${jsonItemStr}')">
                                     <i class="fa-solid fa-file-invoice me-1"></i> Previsualizar Reporte
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-light" onclick="cargarEnPantalla('${jsonItemStr}')">
+                            ` : ''}
+                            ${item.articulos && item.articulos.length > 0 ? `
+                                <button type="button" class="btn btn-sm btn-theme-outline" onclick="cargarEnPantalla('${jsonItemStr}')">
                                     <i class="fa-solid fa-table me-1"></i> Ver en Pantalla
                                 </button>
                             ` : ''}
@@ -947,13 +1057,13 @@
                 tbody.innerHTML += `<tr>
                     <td class="small">
                         <div class="d-flex justify-content-between align-items-center mb-1 gap-2">
-                            <strong class="text-dark" title="${art.archivo}"><i class="fa-regular fa-file-pdf text-danger me-1"></i> ${art.archivo}</strong>
+                            <strong class="text-theme-main" title="${art.archivo}"><i class="fa-regular fa-file-pdf text-danger me-1"></i> ${art.archivo}</strong>
                             <button type="button" class="btn btn-sm btn-danger text-white py-1 px-2 fw-bold shadow-sm d-inline-flex align-items-center flex-shrink-0" style="font-size:0.75rem; border-radius: 6px;" onclick="abrirVistaPreviaPDF('${pdfUrl}', '${archivoSeguro}')" title="Ver documento PDF en el visor interactivo">
                                 <i class="fa-solid fa-eye me-1"></i> Ver PDF
                             </button>
                         </div>
                         ${art.titulo ? `<div class="text-muted" style="font-size:0.78rem; line-height:1.25;">${art.titulo}</div>` : ''}
-                        ${art.brecha_identificada ? `<div class="text-primary mt-1" style="font-size:0.8rem;"><strong><i class="fa-solid fa-triangle-exclamation me-1"></i> Brecha:</strong> ${art.brecha_identificada}</div>` : ''}
+                        ${art.brecha_identificada ? `<div class="text-theme-link mt-1" style="font-size:0.8rem;"><strong><i class="fa-solid fa-triangle-exclamation me-1"></i> Brecha:</strong> ${art.brecha_identificada}</div>` : ''}
                     </td>
                     <td class="small fw-semibold text-secondary">
                         <div>${art.revista || 'Revista Científica Scopus Q1'}</div>
@@ -1125,13 +1235,13 @@
                         tbody.innerHTML += `<tr>
                             <td class="small">
                                 <div class="d-flex justify-content-between align-items-center mb-1 gap-2">
-                                    <strong class="text-dark" title="${art.archivo}"><i class="fa-regular fa-file-pdf text-danger me-1"></i> ${art.archivo}</strong>
+                                    <strong class="text-theme-main" title="${art.archivo}"><i class="fa-regular fa-file-pdf text-danger me-1"></i> ${art.archivo}</strong>
                                     <button type="button" class="btn btn-sm btn-danger text-white py-1 px-2 fw-bold shadow-sm d-inline-flex align-items-center flex-shrink-0" style="font-size:0.75rem; border-radius: 6px;" onclick="abrirVistaPreviaPDF('${pdfUrl}', '${archivoSeguro}')" title="Ver documento PDF en el visor interactivo">
                                         <i class="fa-solid fa-eye me-1"></i> Ver PDF
                                     </button>
                                 </div>
                                 ${art.titulo ? `<div class="text-muted" style="font-size:0.78rem; line-height:1.25;">${art.titulo}</div>` : ''}
-                                ${art.brecha_identificada ? `<div class="text-primary mt-1" style="font-size:0.8rem;"><strong><i class="fa-solid fa-triangle-exclamation me-1"></i> Brecha:</strong> ${art.brecha_identificada}</div>` : ''}
+                                ${art.brecha_identificada ? `<div class="text-theme-link mt-1" style="font-size:0.8rem;"><strong><i class="fa-solid fa-triangle-exclamation me-1"></i> Brecha:</strong> ${art.brecha_identificada}</div>` : ''}
                             </td>
                             <td class="small fw-semibold text-secondary">
                                 <div>${art.revista || 'Revista Científica Scopus Q1'}</div>
@@ -1193,18 +1303,36 @@
             }
         });
 
-        // --- FUNCIONES DE VISTA PREVIA (PDF Y REPORTE ACADÉMICO) ---
+        // --- FUNCIONES DE VISTA PREVIA (PDF INLINE Y REPORTE ACADÉMICO) ---
         window.ultimoAnalisis = null;
+        let currentPreviewBlobUrl = null;
+
+        window.previsualizarArchivoLocal = function(index) {
+            const file = selectedFiles[index];
+            if (!file) return;
+            if (currentPreviewBlobUrl) {
+                URL.revokeObjectURL(currentPreviewBlobUrl);
+            }
+            currentPreviewBlobUrl = URL.createObjectURL(file);
+            abrirVistaPreviaPDF(currentPreviewBlobUrl, encodeURIComponent(file.name));
+        };
 
         window.abrirVistaPreviaPDF = function(url, nombreCodificado) {
             const nombre = decodeURIComponent(nombreCodificado || 'Documento.pdf');
             const modalEl = document.getElementById('pdfPreviewModal');
             const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-            
+
+            // Convertir ruta de descarga a ruta inline para evitar que el navegador descargue el PDF
+            const isBlob = url.startsWith('blob:');
+            const inlineUrl = isBlob ? url : url.replace('/descargar-archivo/', '/previsualizar-archivo/');
+            const downloadUrl = isBlob ? url : url.replace('/previsualizar-archivo/', '/descargar-archivo/');
+
             document.getElementById('pdfPreviewTitulo').innerHTML = `<i class="fa-solid fa-file-pdf text-danger me-2"></i> ${nombre}`;
-            document.getElementById('btnDescargarPdfModal').href = url;
-            document.getElementById('pdfPreviewIframe').src = url;
-            
+            const btnDesc = document.getElementById('btnDescargarPdfModal');
+            btnDesc.href = downloadUrl;
+            btnDesc.setAttribute('download', nombre);
+            document.getElementById('pdfPreviewIframe').src = inlineUrl;
+
             modal.show();
         };
 
@@ -1212,25 +1340,51 @@
         if (pdfModalEl) {
             pdfModalEl.addEventListener('hidden.bs.modal', function () {
                 document.getElementById('pdfPreviewIframe').src = '';
+                if (currentPreviewBlobUrl) {
+                    URL.revokeObjectURL(currentPreviewBlobUrl);
+                    currentPreviewBlobUrl = null;
+                }
             });
         }
 
-        window.abrirVistaPreviaReporte = function() {
+        window.abrirVistaPreviaReporte = async function() {
             const data = window.ultimoAnalisis;
-            if (!data || !data.articulos || data.articulos.length === 0) {
+            if (!data) {
                 alert("No hay un reporte activo para previsualizar. Por favor procesa o carga un análisis.");
                 return;
             }
 
-            const tema = data.tema || (document.getElementById('tema') ? document.getElementById('tema').value : '') || 'Inteligencia Artificial y Auditoría de Brechas';
-            const fecha = new Date().toLocaleString();
-            const articulos = data.articulos;
-            const diag = data.diagnostico_estado_del_arte || data.resumen_ia || "Brecha de investigación identificada en el corpus analizado.";
-            const descargaUrl = data.descarga_url || data.descarga_word || '#';
-
-            // Configurar botones de descarga en el modal
+            const container = document.getElementById('reportePreviewContenido');
+            const descargaUrl = data.descarga_url || data.descarga_word || (data.doc_id ? `/descargar/${data.doc_id}` : '#');
             document.getElementById('btnDescargarReporteModal').href = descargaUrl;
             document.getElementById('btnDescargarReporteModalFooter').href = descargaUrl;
+
+            const modalEl = document.getElementById('reportePreviewModal');
+            const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+
+            // Si no hay artículos en memoria (p. ej. historial antiguo), renderizar el .docx desde el backend
+            if (!data.articulos || data.articulos.length === 0) {
+                if (!data.doc_id) {
+                    alert("No hay un reporte activo para previsualizar.");
+                    return;
+                }
+                container.innerHTML = `<div class="text-center py-5"><div class="spinner-border text-warning"></div><p class="text-muted mt-2">Cargando vista previa del documento...</p></div>`;
+                modal.show();
+                try {
+                    const res = await fetch(`/previsualizar-reporte/${data.doc_id}`);
+                    if (!res.ok) throw new Error("No se pudo cargar el reporte");
+                    const payload = await res.json();
+                    container.innerHTML = `<div class="academic-doc">${payload.html}</div>`;
+                } catch (err) {
+                    container.innerHTML = `<div class="alert alert-danger">No se pudo generar la vista previa del documento. Puedes descargarlo usando el botón superior.</div>`;
+                }
+                return;
+            }
+
+            const tema = data.tema || (document.getElementById('tema') ? document.getElementById('tema').value : '') || 'Inteligencia Artificial y Auditoría de Brechas';
+            const fecha = data.fecha || new Date().toLocaleString();
+            const articulos = data.articulos;
+            const diag = data.diagnostico_estado_del_arte || data.resumen_ia || "Brecha de investigación identificada en el corpus analizado.";
 
             // Generar tabla resumen
             let tablaResumenHtml = `
@@ -1250,9 +1404,9 @@
             `;
 
             articulos.forEach((art, idx) => {
-                let badgeColor = '#ef4444';
-                if (art.clasificacion === 'Resuelve la brecha') badgeColor = '#10b981';
-                else if (art.clasificacion === 'Resuelve a medias') badgeColor = '#f59e0b';
+                let badgeStyle = 'background-color: #ef4444; color: #ffffff;';
+                if (art.clasificacion === 'Resuelve la brecha') badgeStyle = 'background-color: #10b981; color: #ffffff;';
+                else if (art.clasificacion === 'Resuelve a medias') badgeStyle = 'background-color: #f59e0b; color: #111827;';
 
                 const rawDoi = art.doi || '';
                 const cleanDoi = rawDoi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').trim();
@@ -1270,7 +1424,7 @@
                             ` : '<small class="text-muted">Sin DOI</small>'}
                             <br><span class="badge bg-secondary" style="font-size:0.68rem;">${art.revista || 'Scopus Q1'}</span>
                         </td>
-                        <td class="text-center"><span class="badge" style="background-color: ${badgeColor}; font-size:0.75rem;">${art.clasificacion || 'Analizado'}</span></td>
+                        <td class="text-center"><span class="badge" style="${badgeStyle} font-size:0.75rem;">${art.clasificacion || 'Analizado'}</span></td>
                         <td><small>${art.tipo_brecha || 'Brecha metodológica'}</small></td>
                         <td><small>${art.brecha_identificada ? art.brecha_identificada.substring(0, 115) + '...' : 'N/A'}</small></td>
                     </tr>
@@ -1281,7 +1435,7 @@
             // Generar detalle por documento
             let auditoriaDetalladaHtml = '';
             articulos.forEach((art, idx) => {
-                const pdfUrl = art.pdf_url || (art.archivo ? `/descargar-archivo/${data.doc_id}/${art.archivo}` : '#');
+                const pdfUrl = art.pdf_url || (art.archivo ? `/previsualizar-archivo/${data.doc_id}/${art.archivo}` : '#');
                 const archivoSeguro = encodeURIComponent(art.archivo || 'documento.pdf');
 
                 const rawDoi = art.doi || '';
@@ -1291,7 +1445,7 @@
                 auditoriaDetalladaHtml += `
                     <div class="border rounded p-3 mb-3" style="background-color: var(--file-item-bg); border-color: var(--border-color) !important;">
                         <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
-                            <h6 class="fw-bold mb-0 text-primary">Documento #${idx + 1}: ${art.titulo || art.archivo}</h6>
+                            <h6 class="fw-bold mb-0 text-theme-link">Documento #${idx + 1}: ${art.titulo || art.archivo}</h6>
                             ${pdfUrl !== '#' ? `
                                 <button type="button" class="btn btn-sm btn-danger text-white py-1 px-2 fw-bold shadow-sm d-inline-flex align-items-center" style="font-size: 0.76rem;" onclick="abrirVistaPreviaPDF('${pdfUrl}', '${archivoSeguro}')">
                                     <i class="fa-solid fa-eye me-1"></i> Ver PDF original
@@ -1308,19 +1462,19 @@
                             <span class="badge bg-dark border text-warning">Tipo: <strong>${art.tipo_brecha || 'Brecha metodológica'}</strong></span>
                             <span class="badge bg-dark border text-info ms-1">Confianza: <strong>${Math.round((art.confianza || 0.85) * 100)}%</strong></span>
                         </div>
-                        <p class="mb-1 small"><strong>Brecha u Oportunidad Detectada:</strong> ${art.brecha_identificada || 'N/A'}</p>
+                        <p class="mb-1 small text-theme-main"><strong>Brecha u Oportunidad Detectada:</strong> ${art.brecha_identificada || 'N/A'}</p>
                         <div class="academic-quote small mb-2">
                             <strong>Evidencia Textual Extraída (Anclaje Directo):</strong><br>
                             "${art.evidencia_textual || 'N/A'}"
                         </div>
-                        <p class="small mb-1"><strong>Justificación Metodológica:</strong> ${art.justificacion_metodologica || 'Validación experimental cruzada requerida.'}</p>
+                        <p class="small mb-1 text-theme-main"><strong>Justificación Metodológica:</strong> ${art.justificacion_metodologica || 'Validación experimental cruzada requerida.'}</p>
                         <p class="small mb-0 text-muted"><strong>Trabajos Futuros Sugeridos:</strong> ${art.trabajos_futuros_sugeridos || 'Desarrollar extensiones empíricas representativas.'}</p>
                     </div>
                 `;
             });
 
             // Generar referencias APA
-            let refsHtml = '<ol class="small ps-3 mb-0">';
+            let refsHtml = '<ol class="small ps-3 mb-0 text-theme-main">';
             articulos.forEach(art => {
                 const rawDoi = art.doi || '';
                 const cleanDoi = rawDoi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').trim();
@@ -1329,17 +1483,16 @@
                 refsHtml += `
                     <li class="mb-2">
                         ${art.autores_apa || 'Investigador, A.'} (${art.anio || '2026'}). ${art.titulo || art.archivo}. <em>${art.revista || 'Journal of Computer Science'}</em>. 
-                        ${cleanDoi ? `<a href="${doiUrl}" target="_blank" rel="noopener noreferrer" class="text-primary text-decoration-underline ms-1"><i class="fa-solid fa-arrow-up-right-from-square me-1"></i> https://doi.org/${cleanDoi}</a>` : ''}
+                        ${cleanDoi ? `<a href="${doiUrl}" target="_blank" rel="noopener noreferrer" class="text-theme-link text-decoration-underline ms-1"><i class="fa-solid fa-arrow-up-right-from-square me-1"></i> https://doi.org/${cleanDoi}</a>` : ''}
                     </li>
                 `;
             });
             refsHtml += '</ol>';
 
-            const container = document.getElementById('reportePreviewContenido');
             container.innerHTML = `
                 <div class="academic-doc">
-                    <div class="text-center border-bottom pb-3 mb-4">
-                        <h4 class="fw-bold mb-2 text-warning" style="letter-spacing: 0.5px;">INFORME DEL ESTADO DEL ARTE Y AUDITORÍA DE BRECHAS CIENTÍFICAS</h4>
+                    <div class="text-center border-bottom pb-3 mb-4" style="border-color: var(--border-color) !important;">
+                        <h4 class="fw-bold mb-2 text-accent" style="letter-spacing: 0.4px;">INFORME DEL ESTADO DEL ARTE Y AUDITORÍA DE BRECHAS CIENTÍFICAS</h4>
                         <h6 class="text-uppercase fw-bold text-muted mb-2">Tema de Investigación: ${tema}</h6>
                         <div class="small text-muted">
                             <span>Motor de Inferencia: Llama 3.1 8B Instruct / QLoRA 4-bit (Arquitectura DSRM)</span> | 
@@ -1348,24 +1501,24 @@
                     </div>
 
                     <div class="mb-4">
-                        <h6 class="fw-bold text-primary mb-2"><i class="fa-solid fa-brain me-2"></i> 1. Diagnóstico Consolidado del Estado del Arte</h6>
-                        <p class="p-3 rounded border" style="background-color: var(--alert-bg); line-height: 1.6;">
+                        <h6 class="fw-bold text-theme-link mb-2"><i class="fa-solid fa-brain me-2"></i> 1. Diagnóstico Consolidado del Estado del Arte</h6>
+                        <p class="preview-diag-box mb-0">
                             ${diag}
                         </p>
                     </div>
 
                     <div class="mb-4">
-                        <h6 class="fw-bold text-primary mb-2"><i class="fa-solid fa-table-list me-2"></i> 2. Matriz Comparativa de Brechas de Investigación</h6>
+                        <h6 class="fw-bold text-theme-link mb-2"><i class="fa-solid fa-table-list me-2"></i> 2. Matriz Comparativa de Brechas de Investigación</h6>
                         ${tablaResumenHtml}
                     </div>
 
                     <div class="mb-4">
-                        <h6 class="fw-bold text-primary mb-2"><i class="fa-solid fa-microscope me-2"></i> 3. Auditoría Científica Detallada por Documento (Módulo DSRM)</h6>
+                        <h6 class="fw-bold text-theme-link mb-2"><i class="fa-solid fa-microscope me-2"></i> 3. Auditoría Científica Detallada por Documento (Módulo DSRM)</h6>
                         ${auditoriaDetalladaHtml}
                     </div>
 
                     <div class="mb-4">
-                        <h6 class="fw-bold text-primary mb-2"><i class="fa-solid fa-lightbulb me-2"></i> 4. Oportunidades de Innovación y Recomendaciones Epistemológicas</h6>
+                        <h6 class="fw-bold text-theme-link mb-2"><i class="fa-solid fa-lightbulb me-2"></i> 4. Oportunidades de Innovación y Recomendaciones Epistemológicas</h6>
                         <p class="small text-muted" style="line-height: 1.6;">
                             A partir de las brechas metodológicas y vacíos cognoscitivos identificados en el lote documental analizado, 
                             se recomienda enfocar la investigación hacia la formulación de hipótesis no resueltas en los artículos clasificados 
@@ -1374,14 +1527,12 @@
                     </div>
 
                     <div>
-                        <h6 class="fw-bold text-primary mb-2"><i class="fa-solid fa-book-bookmark me-2"></i> 5. Referencias Bibliográficas (Norma APA 7ma Edición)</h6>
+                        <h6 class="fw-bold text-theme-link mb-2"><i class="fa-solid fa-book-bookmark me-2"></i> 5. Referencias Bibliográficas (Norma APA 7ma Edición)</h6>
                         ${refsHtml}
                     </div>
                 </div>
             `;
 
-            const modalEl = document.getElementById('reportePreviewModal');
-            const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
             modal.show();
         };
     </script>

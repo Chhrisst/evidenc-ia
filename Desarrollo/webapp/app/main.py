@@ -749,11 +749,85 @@ async def descargar_word(doc_id: str):
 
 @app.get("/descargar-archivo/{doc_id}/{filename}")
 async def descargar_archivo_original(doc_id: str, filename: str):
-    file_path = os.path.join(UPLOAD_DIR, doc_id, filename)
+    safe_name = os.path.basename(filename)
+    file_path = os.path.join(UPLOAD_DIR, doc_id, safe_name)
     if os.path.exists(file_path):
         return FileResponse(
             file_path,
             media_type="application/pdf",
-            filename=filename
+            filename=safe_name
         )
     raise HTTPException(status_code=404, detail="Archivo PDF no encontrado")
+
+
+@app.get("/previsualizar-archivo/{doc_id}/{filename}")
+async def previsualizar_archivo_original(doc_id: str, filename: str):
+    """Sirve el PDF con Content-Disposition: inline para previsualización embebida en iframe."""
+    safe_name = os.path.basename(filename)
+    file_path = os.path.join(UPLOAD_DIR, doc_id, safe_name)
+    if os.path.exists(file_path):
+        return FileResponse(
+            file_path,
+            media_type="application/pdf",
+            content_disposition_type="inline",
+            headers={
+                "Content-Disposition": f'inline; filename="{safe_name}"',
+                "X-Content-Type-Options": "nosniff"
+            }
+        )
+    raise HTTPException(status_code=404, detail="Archivo PDF no encontrado")
+
+
+@app.get("/previsualizar-reporte/{doc_id}")
+async def previsualizar_reporte_word(doc_id: str):
+    """Convierte el reporte .docx generado a HTML estructurado para vista previa en el navegador."""
+    import html as html_lib
+    doc_path_dir = os.path.join(UPLOAD_DIR, doc_id, f"Analisis_Documentos_{doc_id}.docx")
+    doc_path_root = os.path.join(UPLOAD_DIR, f"Analisis_Documentos_{doc_id}.docx")
+    final_path = doc_path_dir if os.path.exists(doc_path_dir) else doc_path_root
+    if not os.path.exists(final_path):
+        raise HTTPException(status_code=404, detail="Reporte no encontrado")
+
+    doc = Document(final_path)
+    blocks = []
+
+    # Recorrer bloques en orden (párrafos y tablas)
+    from docx.oxml.text.paragraph import CT_P
+    from docx.oxml.table import CT_Tbl
+    from docx.text.paragraph import Paragraph
+    from docx.table import Table
+
+    for child in doc.element.body.iterchildren():
+        if isinstance(child, CT_P):
+            p = Paragraph(child, doc)
+            txt = p.text.strip()
+            if not txt or set(txt) <= {"-", "_", "="}:
+                continue
+            esc = html_lib.escape(txt)
+            style_name = (p.style.name or "").lower() if p.style else ""
+            if "heading 1" in style_name:
+                blocks.append(f'<h5 class="preview-section-title mt-4 mb-2">{esc}</h5>')
+            elif "heading 2" in style_name:
+                blocks.append(f'<h6 class="preview-subsection-title mt-3 mb-1">{esc}</h6>')
+            else:
+                blocks.append(f'<p class="mb-2">{esc}</p>')
+        elif isinstance(child, CT_Tbl):
+            t = Table(child, doc)
+            rows_html = []
+            for r_i, row in enumerate(t.rows):
+                tag = "th" if r_i == 0 else "td"
+                cells_html = "".join(
+                    f"<{tag}>{html_lib.escape(c.text.strip()).replace(chr(10), '<br>')}</{tag}>"
+                    for c in row.cells
+                )
+                rows_html.append(f"<tr>{cells_html}</tr>")
+            if rows_html:
+                thead = f"<thead>{rows_html[0]}</thead>"
+                tbody = f"<tbody>{''.join(rows_html[1:])}</tbody>"
+                blocks.append(f'<div class="table-responsive my-3"><table class="academic-table">{thead}{tbody}</table></div>')
+
+    return JSONResponse(content={
+        "doc_id": doc_id,
+        "html": "\n".join(blocks),
+        "descarga_url": f"/descargar/{doc_id}"
+    })

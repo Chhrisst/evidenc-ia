@@ -1,36 +1,80 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Análisis de documentos | Iniciar Sesión</title>
+    <script>
+        const initTheme = localStorage.getItem('capstone_theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', initTheme);
+    </script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --font-default: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            --bg-gradient: linear-gradient(135deg, #eef2f7 0%, #dbe4f0 100%);
+            --card-bg: #ffffff;
+            --card-header-bg: #0f172a;
+            --card-border: #cbd5e1;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --tab-bg: #f1f5f9;
+            --tab-active-bg: #ffffff;
+            --tab-active-text: #b45309;
+            --input-bg: #ffffff;
+            --input-border: #cbd5e1;
+            --input-text: #0f172a;
+            --input-addon-bg: #f8fafc;
+        }
+        [data-theme="dark"] {
+            --bg-gradient: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+            --card-bg: #1f242c;
+            --card-header-bg: #161b22;
+            --card-border: #30363d;
+            --text-main: #f0f6fc;
+            --text-muted: #9ca3af;
+            --tab-bg: #161b22;
+            --tab-active-bg: #1f242c;
+            --tab-active-text: #fdb913;
+            --input-bg: #0d1117;
+            --input-border: #30363d;
+            --input-text: #f0f6fc;
+            --input-addon-bg: #161b22;
+        }
+        html, body, input, button, select, textarea, label {
+            font-family: var(--font-default);
+        }
         body {
-            background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
-            font-family: 'Inter', sans-serif;
-            color: #f0f6fc;
+            background: var(--bg-gradient);
+            color: var(--text-main);
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
             margin: 0;
             padding: 20px;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+        .theme-floating-btn {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 100;
         }
         .login-card {
-            background-color: #1f242c;
-            border: 1px solid #30363d;
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
             border-radius: 18px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
             max-width: 460px;
             width: 100%;
             overflow: hidden;
         }
         .login-header {
-            background-color: #161b22;
-            border-bottom: 2px solid #fdb913;
+            background-color: var(--card-header-bg);
+            border-bottom: 3px solid #fdb913;
             padding: 28px 20px;
             text-align: center;
         }
@@ -48,7 +92,7 @@
             letter-spacing: -0.5px;
         }
         .brand-subtitle {
-            color: #8b949e;
+            color: #cbd5e1;
             font-size: 0.88rem;
             margin: 0;
         }
@@ -57,8 +101,8 @@
         .auth-tabs {
             display: flex;
             width: 100%;
-            background-color: #161b22;
-            border-bottom: 1px solid #30363d;
+            background-color: var(--tab-bg);
+            border-bottom: 1px solid var(--card-border);
         }
         .auth-tab-btn {
             flex: 1;
@@ -70,7 +114,7 @@
             background: transparent;
             border: none;
             border-bottom: 3px solid transparent;
-            color: #8b949e;
+            color: var(--text-muted);
             font-weight: 600;
             font-size: 0.95rem;
             white-space: nowrap;
@@ -79,37 +123,42 @@
             text-decoration: none;
         }
         .auth-tab-btn:hover {
-            color: #f0f6fc;
-            background-color: rgba(255, 255, 255, 0.03);
+            color: var(--text-main);
         }
         .auth-tab-btn.active {
-            color: #fdb913;
-            background-color: #1f242c;
+            color: var(--tab-active-text);
+            background-color: var(--tab-active-bg);
             border-bottom: 3px solid #fdb913;
         }
         
         .form-label {
             font-weight: 600;
-            color: #c9d1d9;
+            color: var(--text-main);
             font-size: 0.88rem;
             margin-bottom: 6px;
         }
         .input-group-text {
-            background-color: #161b22;
-            border: 1px solid #30363d;
+            background-color: var(--input-addon-bg);
+            border: 1px solid var(--input-border);
             border-right: none;
-            color: #8b949e;
+            color: var(--text-muted);
             border-top-left-radius: 10px;
             border-bottom-left-radius: 10px;
             padding: 0 14px;
         }
         .form-control, .form-select {
-            background-color: #0d1117;
-            border: 1px solid #30363d;
-            color: #f0f6fc;
+            background-color: var(--input-bg);
+            border: 1px solid var(--input-border);
+            color: var(--input-text);
             border-radius: 10px;
             padding: 12px 14px;
             font-size: 0.95rem;
+        }
+        .form-control::placeholder,
+        .form-control::-webkit-input-placeholder,
+        .form-control::-moz-placeholder {
+            color: var(--text-muted) !important;
+            opacity: 0.95 !important;
         }
         .input-group .form-control {
             border-top-left-radius: 0;
@@ -117,9 +166,9 @@
             border-left: none;
         }
         .form-control:focus, .form-select:focus {
-            background-color: #0d1117;
+            background-color: var(--input-bg);
             border-color: #fdb913;
-            color: #ffffff;
+            color: var(--input-text);
             box-shadow: 0 0 0 0.2rem rgba(253, 185, 19, 0.2);
         }
         .input-group:focus-within .input-group-text {
@@ -179,6 +228,10 @@
     </style>
 </head>
 <body>
+
+    <button type="button" class="btn btn-sm btn-warning fw-bold theme-floating-btn shadow-sm" onclick="toggleLoginTheme()" title="Cambiar Tema (Oscuro / Claro)">
+        <i class="fa-solid fa-sun" id="loginThemeIcon"></i>
+    </button>
 
     <div class="login-card">
         <div class="login-header">
@@ -263,6 +316,20 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        function applyLoginTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            const icon = document.getElementById('loginThemeIcon');
+            if (icon) icon.className = theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+            localStorage.setItem('capstone_theme', theme);
+        }
+        function toggleLoginTheme() {
+            const curr = document.documentElement.getAttribute('data-theme') || 'dark';
+            applyLoginTheme(curr === 'dark' ? 'light' : 'dark');
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            applyLoginTheme(document.documentElement.getAttribute('data-theme') || 'dark');
+        });
+
         // Manejador Login
         document.getElementById('formLogin').addEventListener('submit', async (e) => {
             e.preventDefault();
