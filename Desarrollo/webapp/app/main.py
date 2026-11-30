@@ -522,6 +522,52 @@ async def procesar_documentos(
         diagnostico_global = f"Brecha de investigación abierta para '{tema}'. Se detectan discrepancias metodológicas, limitaciones de muestra y necesidad de estudios longitudinales en los documentos revisados."
     else:
         diagnostico_global = f"Brecha crítica persistente en '{tema}'. La literatura revisada no reporta soluciones empíricas validadas, constituyendo una oportunidad directa de innovación para la tesis."
+
+    # Construcción de Síntesis Narrativa Comparada (Estado del Arte en prosa académica dialogada)
+    def _autor_corto(art_dict):
+        raw = str(art_dict.get("autores_apa", "Autor")).strip()
+        primer = raw.split(",")[0].split(";")[0].strip()
+        if not primer or primer.lower().startswith("autores consignados"):
+            primer = str(art_dict.get("titulo", "Estudio"))[:35].strip()
+        anio = art_dict.get("anio", "2025")
+        return f"{primer} ({anio})"
+
+    resuelven = [r for r in resultados if r.get("clasificacion") == "Resuelve la brecha"]
+    parciales = [r for r in resultados if r.get("clasificacion") == "Resuelve a medias"]
+    no_resuelven = [r for r in resultados if r.get("clasificacion") == "No resuelve la brecha"]
+
+    parrafos_sintesis = []
+    parrafos_sintesis.append(
+        f"El análisis comparado de los {total} artículos científicos evaluados en torno a '{tema}' evidencia un panorama "
+        f"heterogéneo respecto al grado de madurez empírica y resolución metodológica alcanzado por la literatura reciente."
+    )
+    if resuelven:
+        citas_r = ", ".join(_autor_corto(x) for x in resuelven)
+        parrafos_sintesis.append(
+            f"Por un lado, los aportes de {citas_r} demuestran avances consolidados frente a la problemática central, "
+            f"aportando evidencia empírica estructurada; no obstante, incluso estos trabajos reportan restricciones de "
+            f"generalización y escalabilidad que condicionan su transferencia directa a nuevos contextos."
+        )
+    if parciales:
+        citas_p = ", ".join(_autor_corto(x) for x in parciales)
+        tipos_p = sorted({str(x.get("tipo_brecha", "brecha metodológica")).lower() for x in parciales})
+        parrafos_sintesis.append(
+            f"En un nivel intermedio, las investigaciones de {citas_p} abordan el fenómeno de forma parcial, convergiendo "
+            f"principalmente en vacíos de tipo {', '.join(tipos_p)}. En conjunto, estos estudios evidencian que las "
+            f"soluciones propuestas requieren mayor rigor experimental, validación cruzada y anclaje en escenarios reales."
+        )
+    if no_resuelven:
+        citas_n = ", ".join(_autor_corto(x) for x in no_resuelven)
+        parrafos_sintesis.append(
+            f"En contraste, los trabajos de {citas_n} no logran resolver la brecha central planteada, exponiendo "
+            f"limitaciones estructurales no cubiertas por los enfoques actuales."
+        )
+    parrafos_sintesis.append(
+        f"En síntesis, la articulación crítica de las {total} fuentes analizadas confirma la existencia de un vacío "
+        f"epistemológico verificable (fidelidad factual {avg_faithfulness*100:.1f}%, alucinación {avg_hallucination*100:.1f}%), "
+        f"justificando una propuesta de investigación orientada a superar las limitaciones metodológicas convergentes."
+    )
+    sintesis_narrativa = "\n\n".join(parrafos_sintesis)
         
     # Generar Documento Word Formal (.docx)
     doc_path = os.path.join(analysis_dir, f"Analisis_Documentos_{doc_id}.docx")
@@ -548,10 +594,17 @@ async def procesar_documentos(
     doc.add_paragraph(f"Motor de Inferencia: Llama 3.1 8B Instruct / QLoRA 4-bit (Local GPU RTX 3060 - Arquitectura DSRM)")
     doc.add_paragraph("-" * 80)
     
-    # 1. Diagnóstico del Estado del Arte
-    doc.add_heading("1. Diagnóstico Consolidado del Estado del Arte", level=1)
+    # 1. Diagnóstico y Síntesis Narrativa del Estado del Arte
+    doc.add_heading("1. Diagnóstico Consolidado y Síntesis Narrativa del Estado del Arte", level=1)
     p_diag = doc.add_paragraph(diagnostico_global)
+    p_diag.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     p_diag.paragraph_format.line_spacing = 1.15
+
+    for ps in parrafos_sintesis:
+        p_sin = doc.add_paragraph(ps)
+        p_sin.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        p_sin.paragraph_format.line_spacing = 1.15
+        p_sin.paragraph_format.space_after = Pt(6)
     
     p_dist = doc.add_paragraph()
     p_dist.add_run("Distribución de Taxonomía Científica:\n").bold = True
@@ -686,6 +739,7 @@ async def procesar_documentos(
         "tema": tema,
         "articulos": resultados,
         "diagnostico_estado_del_arte": diagnostico_global,
+        "sintesis_narrativa": sintesis_narrativa,
         "distribucion_taxonomica": conteos_taxonomia,
         "metricas_veracidad": metricas_globales_veracidad,
         "descarga_url": f"/descargar/{doc_id}",

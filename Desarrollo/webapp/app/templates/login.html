@@ -154,11 +154,17 @@
             padding: 12px 14px;
             font-size: 0.95rem;
         }
-        .form-control::placeholder,
-        .form-control::-webkit-input-placeholder,
+        .form-control::placeholder {
+            color: var(--text-muted) !important;
+            opacity: 1 !important;
+        }
+        .form-control::-webkit-input-placeholder {
+            color: var(--text-muted) !important;
+            opacity: 1 !important;
+        }
         .form-control::-moz-placeholder {
             color: var(--text-muted) !important;
-            opacity: 0.95 !important;
+            opacity: 1 !important;
         }
         .input-group .form-control {
             border-top-left-radius: 0;

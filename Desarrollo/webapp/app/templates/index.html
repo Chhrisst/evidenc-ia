@@ -182,11 +182,17 @@
             padding: 12px;
             border: 1px solid var(--border-color);
         }
-        .form-control::placeholder,
-        .form-control::-webkit-input-placeholder,
+        .form-control::placeholder {
+            color: var(--text-muted) !important;
+            opacity: 1 !important;
+        }
+        .form-control::-webkit-input-placeholder {
+            color: var(--text-muted) !important;
+            opacity: 1 !important;
+        }
         .form-control::-moz-placeholder {
             color: var(--text-muted) !important;
-            opacity: 0.95 !important;
+            opacity: 1 !important;
         }
         .form-control:disabled, .form-control[readonly] {
             background-color: var(--input-disabled-bg);
@@ -1501,10 +1507,15 @@
                     </div>
 
                     <div class="mb-4">
-                        <h6 class="fw-bold text-theme-link mb-2"><i class="fa-solid fa-brain me-2"></i> 1. Diagnóstico Consolidado del Estado del Arte</h6>
-                        <p class="preview-diag-box mb-0">
+                        <h6 class="fw-bold text-theme-link mb-2"><i class="fa-solid fa-brain me-2"></i> 1. Diagnóstico Consolidado y Síntesis Narrativa del Estado del Arte</h6>
+                        <p class="preview-diag-box mb-3">
                             ${diag}
                         </p>
+                        ${data.sintesis_narrativa ? `
+                            <div class="text-theme-main small" style="text-align: justify; line-height: 1.65;">
+                                ${data.sintesis_narrativa.split('\n\n').map(p => `<p class="mb-2">${p}</p>`).join('')}
+                            </div>
+                        ` : ''}
                     </div>
 
                     <div class="mb-4">
