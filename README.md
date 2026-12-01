@@ -40,7 +40,7 @@ evidenc-ia/
 ## 2. Enlaces del Artefacto en Producción y Recursos en la Nube
 
 * **Plataforma Web en Producción:** [https://evidenc-ia.niccperu.com/](https://evidenc-ia.niccperu.com/)
-* **Notebook Google Colab (Fine-Tuning QLoRA LLaMA-3.1):** [Notebook en Google Colab](https://colab.research.google.com/drive/1Capstone_QLoRA_Llama3_Research_Gaps)
+* **Notebook Google Colab (Fine-Tuning QLoRA LLaMA-3.1):** [Notebook en Google Colab](https://colab.research.google.com/drive/1rSxFzqTWswoVYxe3tOrYFywq47WK3k1v)
 * **Repositorio Oficial en GitHub:** [https://github.com/Chhrisst/evidenc-ia](https://github.com/Chhrisst/evidenc-ia)
 
 ---
